@@ -68,6 +68,18 @@
         let alertMessage = 'Signed in successfully. Redirecting to your portal...';
 
         if (userId) {
+          try {
+            const deviceLabel = navigator.userAgent ? navigator.userAgent.slice(0, 80) : 'Web Browser';
+            await client.from('login_activity').insert({
+              user_id: userId,
+              device: deviceLabel,
+              location: 'Web Session',
+              status: 'Verified',
+            });
+          } catch (_) {
+            // Non-blocking: login_activity logging should never block sign-in
+          }
+
           const { data: profile, error: profileError } = await client
             .from('profiles')
             .select('role')

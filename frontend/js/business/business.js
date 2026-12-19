@@ -52,11 +52,19 @@
     state.business = bizRes.data || null;
     const pendingBanner = document.getElementById('bizPendingApprovalBanner');
     if (pendingBanner) {
+      const status = state.business ? state.business.verification_status : null;
       const isPending =
-        (state.business && state.business.verification_status === 'Pending') ||
+        status === 'Pending' ||
         new URLSearchParams(window.location.search).get('status') === 'pending';
-      pendingBanner.classList.toggle('d-none', !isPending);
-      pendingBanner.classList.toggle('d-flex', isPending);
+      const isRejected = status === 'Rejected';
+      pendingBanner.classList.toggle('d-none', !isPending && !isRejected);
+      pendingBanner.classList.toggle('d-flex', isPending || isRejected);
+      pendingBanner.classList.toggle('alert-warning', !isRejected);
+      pendingBanner.classList.toggle('alert-danger', isRejected);
+      if (isRejected) {
+        pendingBanner.innerHTML =
+          '<i class="bi bi-x-octagon fs-5" aria-hidden="true"></i><div><strong>Application Rejected:</strong> Your business verification request was rejected. Please contact platform support.</div>';
+      }
     }
     if (state.business) {
       document.getElementById('setBizName').value = state.business.business_name || '';

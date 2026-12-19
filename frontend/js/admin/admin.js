@@ -101,14 +101,17 @@
       enabled: Boolean(r.enabled),
     }));
 
-    state.auditLogs = (auditRes.data || []).map((l) => ({
-      id: String(l.id).slice(0, 8).toUpperCase(),
-      userRef: l.user_ref,
-      action: l.action,
-      type: l.event_type,
-      timestamp: (l.created_at || '').slice(0, 16).replace('T', ' '),
-      result: l.result,
-    }));
+    state.auditLogs = (auditRes.data || []).map((l) => {
+      const d = l.details && typeof l.details === 'object' ? l.details : {};
+      return {
+        id: String(l.id).slice(0, 8).toUpperCase(),
+        userRef: d.user_ref || (l.actor_id ? String(l.actor_id).slice(0, 8) : 'System'),
+        action: l.action,
+        type: d.event_type || l.target_table || 'System Event',
+        timestamp: (l.created_at || '').slice(0, 16).replace('T', ' '),
+        result: d.result || 'Logged',
+      };
+    });
   }
 
   function renderOverview() {
@@ -343,13 +346,27 @@
         if (biz) {
           biz.status = bizBtn.dataset.bizAction;
           if (state.mode === 'supabase') {
-            await state.client.from('businesses').update({ verification_status: biz.status }).eq('id', biz.id);
+            const { error: bizErr } = await state.client
+              .from('businesses')
+              .update({ verification_status: biz.status })
+              .eq('id', biz.id);
+            if (bizErr) {
+              UI.showToast(`Approval update failed: ${bizErr.message}`);
+              await loadAdminData();
+              renderBusinessesAndApprovals();
+              return;
+            }
             await state.client.from('audit_logs').insert({
-              user_id: state.user.id,
-              user_ref: state.user.email,
+              actor_id: state.user.id,
               action: `${biz.status} business ${biz.name}`,
-              event_type: 'Business Approval',
-              result: 'Success',
+              target_table: 'businesses',
+              target_id: String(biz.id),
+              details: {
+                user_ref: state.user.email,
+                event_type: 'Business Approval',
+                result: 'Success',
+                verification_status: biz.status,
+              },
             });
             await loadAdminData();
           } else {
@@ -377,13 +394,27 @@
         if (rule) {
           rule.enabled = toggle.checked;
           if (state.mode === 'supabase') {
-            await state.client.from('risk_rules').update({ enabled: rule.enabled }).eq('id', rule.id);
+            const { error: ruleErr } = await state.client
+              .from('risk_rules')
+              .update({ enabled: rule.enabled, updated_at: new Date().toISOString() })
+              .eq('id', rule.id);
+            if (ruleErr) {
+              toggle.checked = !rule.enabled;
+              rule.enabled = toggle.checked;
+              UI.showToast(`Rule update failed: ${ruleErr.message}`);
+              return;
+            }
             await state.client.from('audit_logs').insert({
-              user_id: state.user.id,
-              user_ref: state.user.email,
+              actor_id: state.user.id,
               action: `${rule.enabled ? 'Enabled' : 'Disabled'} ${rule.id}`,
-              event_type: 'Rule Configuration',
-              result: 'Success',
+              target_table: 'risk_rules',
+              target_id: String(rule.id),
+              details: {
+                user_ref: state.user.email,
+                event_type: 'Rule Configuration',
+                result: 'Success',
+                enabled: rule.enabled,
+              },
             });
             await loadAdminData();
           } else {

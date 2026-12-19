@@ -53,8 +53,31 @@ Deno.serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
-    // Fetch active rule-based detection rules
-    const { data: rules } = await adminClient.from('risk_rules').select('*').eq('enabled', true);
+    // Fetch active rule-based detection rules and recent customer context
+    const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+    const [{ data: rules }, { count: recentCount }, { count: recentFlagged }, { data: matchedBiz }] = await Promise.all([
+      adminClient.from('risk_rules').select('*').eq('enabled', true),
+      adminClient
+        .from('transactions')
+        .select('id', { count: 'exact', head: true })
+        .eq('customer_id', userData.user.id)
+        .gte('created_at', tenMinsAgo),
+      adminClient
+        .from('transactions')
+        .select('id', { count: 'exact', head: true })
+        .eq('customer_id', userData.user.id)
+        .in('status', ['Flagged', 'Rejected'])
+        .gte('created_at', oneDayAgo),
+      adminClient
+        .from('businesses')
+        .select('id')
+        .ilike('business_name', merchant)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
 
     let riskScore = 10;
     const indicators: string[] = [];
@@ -64,9 +87,17 @@ Deno.serve(async (req) => {
         riskScore += 55;
         indicators.push(`High amount exceeded (${rule.threshold_label})`);
       }
+      if (rule.id === 'RULE-02' && (recentCount || 0) >= 4) {
+        riskScore += 35;
+        indicators.push(`Rapid transaction frequency (${recentCount} recent txns in 10m)`);
+      }
       if (rule.id === 'RULE-03' && deviceIndicator.toLowerCase().includes('unrecognized')) {
         riskScore += 30;
         indicators.push('Unrecognized device fingerprint');
+      }
+      if (rule.id === 'RULE-04' && (recentFlagged || 0) >= 3) {
+        riskScore += 25;
+        indicators.push('Repeated flagged/failed payment attempts');
       }
       if (rule.id === 'RULE-05' && body.geo_mismatch === true) {
         riskScore += 25;
@@ -79,7 +110,7 @@ Deno.serve(async (req) => {
     const status = riskScore >= 70 ? 'Flagged' : riskScore >= 40 ? 'Pending' : 'Approved';
     if (!indicators.length) indicators.push('Passed standard rule checks');
 
-    const txnId = `TXN-${Math.floor(1000 + Math.random() * 9000)}`;
+    const txnId = `TXN-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
     const nowTime = new Date().toISOString();
 
     const { data: txn, error: txnError } = await adminClient
@@ -87,6 +118,7 @@ Deno.serve(async (req) => {
       .insert({
         id: txnId,
         customer_id: userData.user.id,
+        business_id: matchedBiz ? matchedBiz.id : null,
         merchant,
         amount,
         payment_method: paymentMethod,
@@ -106,11 +138,12 @@ Deno.serve(async (req) => {
     if (txnError) throw txnError;
 
     if (status === 'Flagged' || status === 'Pending') {
-      const alertId = `ALT-${Math.floor(100 + Math.random() * 900)}`;
+      const alertId = `ALT-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
       await adminClient.from('fraud_alerts').insert({
         id: alertId,
         transaction_id: txnId,
         customer_id: userData.user.id,
+        business_id: matchedBiz ? matchedBiz.id : null,
         alert_type: status === 'Flagged' ? 'High-Risk Rule Trigger' : 'Verification Hold',
         severity: riskLevel,
         risk_score: riskScore,
@@ -118,14 +151,36 @@ Deno.serve(async (req) => {
         description: `Transaction ${txnId} (${merchant}, $${amount.toFixed(2)}) evaluated as ${status}.`,
         investigation_status: status === 'Flagged' ? 'Open' : 'Pending Verification',
       });
+
+      if (status === 'Flagged') {
+        const invId = `INV-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+        await adminClient.from('investigations').insert({
+          id: invId,
+          alert_id: alertId,
+          transaction_id: txnId,
+          business_id: matchedBiz ? matchedBiz.id : null,
+          assigned_investigator: 'Auto-Assigned Analyst Queue',
+          severity: riskLevel,
+          status: 'Open',
+          notes: [`${nowTime.slice(0, 10)} — Opened automatically by rule engine (Score ${riskScore}/100)`],
+          decision_history: 'Pending Analyst Decision',
+        });
+      }
     }
 
     await adminClient.from('audit_logs').insert({
-      user_id: userData.user.id,
-      user_ref: userData.user.email ?? userData.user.id,
+      actor_id: userData.user.id,
       action: `Evaluated transaction ${txnId} (${status})`,
-      event_type: 'Transaction Evaluation',
-      result: status,
+      target_table: 'transactions',
+      target_id: txnId,
+      details: {
+        user_ref: userData.user.email ?? userData.user.id,
+        event_type: 'Transaction Evaluation',
+        result: status,
+        risk_score: riskScore,
+        merchant,
+        amount,
+      },
     });
 
     return new Response(JSON.stringify({ transaction: txn }), {

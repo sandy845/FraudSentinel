@@ -7,10 +7,9 @@
    - **anon / public key** (never use `service_role` in frontend code)
 
 ## 2. Run the Database Migrations
-Open **SQL Editor** in your Supabase dashboard and run these three files in order:
-1. `supabase/migrations/001_initial_schema.sql` — Creates `profiles`, `businesses`, `risk_rules`, `transactions`, `fraud_alerts`, `investigations`, `complaints`, `audit_logs`, the `handle_new_user()` auth trigger, and default risk rules.
-2. `supabase/migrations/002_rls_policies.sql` — Enables Row Level Security (RLS) on all tables and enforces role-scoped access for customers, businesses, and admins.
-3. `supabase/migrations/003_team_and_activity.sql` — Adds `business_team_members` and `login_activity` tables with RLS policies.
+Open **SQL Editor** in your Supabase dashboard and run these files in order:
+1. `supabase/migrations/20261218000000_fraudsentinel_auth.sql` — Creates `profiles`, `businesses`, append-only `audit_logs`, the `handle_new_user()` auth trigger, and initial RLS policies.
+2. `supabase/migrations/20261219000000_fraudsentinel_backend.sql` — Extends `profiles` & `businesses`, adds `risk_rules` (with seeded defaults), `transactions`, `fraud_alerts`, `investigations`, `complaints`, `business_team_members`, `login_activity`, the server-side `evaluate_transaction(...)` RPC, complete RLS policies, explicit `GRANT` permissions, and Realtime support.
 
 ## 2b. Deploy the Transaction Evaluation Edge Function
 ```bash

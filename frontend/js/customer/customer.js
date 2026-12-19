@@ -404,15 +404,33 @@
       if (!merchant || !Number.isFinite(amount) || amount <= 0) return;
 
       if (state.mode === 'supabase') {
-        const { data, error } = await state.client.functions.invoke('evaluate-transaction', {
+        let evaluatedTxn = null;
+        const { data: fnData, error: fnError } = await state.client.functions.invoke('evaluate-transaction', {
           body: { merchant, amount, payment_method: method, device_indicator: device },
         });
-        if (error) {
-          UI.showToast(`Evaluation error: ${error.message}`);
-          return;
+
+        if (!fnError && fnData && fnData.transaction) {
+          evaluatedTxn = fnData.transaction;
+        } else {
+          const { data: rpcData, error: rpcError } = await state.client.rpc('evaluate_transaction', {
+            p_merchant: merchant,
+            p_amount: amount,
+            p_payment_method: method,
+            p_device_indicator: device,
+          });
+          if (rpcError) {
+            UI.showToast(`Evaluation error: ${rpcError.message}`);
+            return;
+          }
+          evaluatedTxn = rpcData ? rpcData.transaction : null;
         }
+
         await loadPortalData();
-        UI.showToast(`Evaluated ${data.transaction.id}: ${data.transaction.status}`);
+        if (evaluatedTxn) {
+          UI.showToast(`Evaluated ${evaluatedTxn.id}: ${evaluatedTxn.status} (Score ${evaluatedTxn.risk_score}/100)`);
+        } else {
+          UI.showToast('Transaction evaluated.');
+        }
       } else {
         const score = amount > 2000 ? 82 : device.includes('Unrecognized') ? 55 : 12;
         const level = score >= 70 ? 'High' : score >= 40 ? 'Medium' : 'Low';
@@ -444,17 +462,37 @@
 
     document.getElementById('customerProfileForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const updatedName = document.getElementById('profName').value.trim();
+      const updatedMobile = document.getElementById('profMobile').value.trim();
       if (state.mode === 'supabase') {
         const { error } = await state.client
           .from('profiles')
           .update({
-            full_name: document.getElementById('profName').value.trim(),
-            mobile: document.getElementById('profMobile').value.trim(),
+            full_name: updatedName,
+            mobile: updatedMobile,
+            updated_at: new Date().toISOString(),
           })
           .eq('id', state.user.id);
         if (error) {
           UI.showToast(`Profile update failed: ${error.message}`);
           return;
+        }
+        if (state.profile) {
+          state.profile.full_name = updatedName;
+          state.profile.mobile = updatedMobile;
+          const displayName = (updatedName || state.profile.email || 'User').trim();
+          const firstName = displayName.split(/\s+/)[0] || displayName;
+          const initials = displayName
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part[0]?.toUpperCase() || '')
+            .join('') || 'U';
+          const welcomeEl = document.getElementById('customerWelcomeTitle');
+          const headerNameEl = document.getElementById('customerHeaderName');
+          const avatarEl = document.getElementById('customerAvatar');
+          if (welcomeEl) welcomeEl.textContent = `Welcome back, ${firstName}`;
+          if (headerNameEl) headerNameEl.textContent = displayName;
+          if (avatarEl) avatarEl.textContent = initials;
         }
       }
       UI.showToast('Profile information saved.');

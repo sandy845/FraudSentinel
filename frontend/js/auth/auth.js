@@ -155,7 +155,7 @@
       Utils.setButtonLoading(submitBtn, true, 'Creating account...');
 
       try {
-        const { error } = await client.auth.signUp({
+        const { data, error } = await client.auth.signUp({
           email: email.value.trim(),
           password: password.value,
           options: {
@@ -169,6 +169,18 @@
 
         if (error) {
           Utils.showAlert('authAlertContainer', 'error', error.message);
+          return;
+        }
+
+        if (data && data.session) {
+          Utils.showAlert(
+            'authAlertContainer',
+            'success',
+            'Account created! Opening your Customer Portal...'
+          );
+          setTimeout(() => {
+            window.location.href = '../customer/dashboard.html';
+          }, 500);
           return;
         }
 
@@ -248,7 +260,7 @@
       Utils.setButtonLoading(submitBtn, true, 'Submitting application...');
 
       try {
-        const { error } = await client.auth.signUp({
+        const { data, error } = await client.auth.signUp({
           email: bizEmail.value.trim(),
           password: password.value,
           options: {
@@ -266,6 +278,18 @@
 
         if (error) {
           Utils.showAlert('authAlertContainer', 'error', error.message);
+          return;
+        }
+
+        if (data && data.session) {
+          Utils.showAlert(
+            'authAlertContainer',
+            'warning',
+            'Business account created! Your account is Pending Approval. Opening your Business Portal...'
+          );
+          setTimeout(() => {
+            window.location.href = '../business/dashboard.html?status=pending';
+          }, 600);
           return;
         }
 

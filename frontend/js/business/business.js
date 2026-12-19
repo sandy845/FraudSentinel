@@ -128,15 +128,19 @@
     document.getElementById('bizStatFlagged').textContent = txns.filter((t) => t.status === 'Flagged').length;
     document.getElementById('bizStatHighRisk').textContent = txns.filter((t) => t.riskLevel === 'High').length;
 
-    UI.renderBarChart('bizVolumeChart', [
-      { label: 'Mon', value: 1200 },
-      { label: 'Tue', value: 1850 },
-      { label: 'Wed', value: 980 },
-      { label: 'Thu', value: 2950, variant: 'is-warning' },
-      { label: 'Fri', value: 2100 },
-      { label: 'Sat', value: 1450, variant: 'is-teal' },
-      { label: 'Sun', value: 1700, variant: 'is-teal' },
-    ]);
+    UI.renderBarChart(
+      'bizVolumeChart',
+      [
+        { label: 'Mon', value: 1200 },
+        { label: 'Tue', value: 1850 },
+        { label: 'Wed', value: 980 },
+        { label: 'Thu', value: 2950, variant: 'is-warning' },
+        { label: 'Fri', value: 2100 },
+        { label: 'Sat', value: 1450, variant: 'is-teal' },
+        { label: 'Sun', value: 1700, variant: 'is-teal' },
+      ],
+      { valuePrefix: '$' }
+    );
 
     document.getElementById('bizRecentSuspiciousTbody').innerHTML = txns
       .filter((t) => t.status !== 'Approved')
@@ -236,12 +240,16 @@
   }
 
   function renderAnalytics() {
-    UI.renderBarChart('bizHighRiskChart', [
-      { label: 'W1', value: 2, variant: 'is-danger' },
-      { label: 'W2', value: 4, variant: 'is-danger' },
-      { label: 'W3', value: 3, variant: 'is-warning' },
-      { label: 'W4', value: 5, variant: 'is-danger' },
-    ]);
+    UI.renderBarChart(
+      'bizHighRiskChart',
+      [
+        { label: 'W1', value: 2, variant: 'is-danger' },
+        { label: 'W2', value: 4, variant: 'is-danger' },
+        { label: 'W3', value: 3, variant: 'is-warning' },
+        { label: 'W4', value: 5, variant: 'is-danger' },
+      ],
+      { valueSuffix: ' alerts' }
+    );
 
     document.getElementById('bizRuleStatsList').innerHTML = state.rules
       .map(

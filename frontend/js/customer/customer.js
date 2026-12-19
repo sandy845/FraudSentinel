@@ -126,15 +126,19 @@
     document.getElementById('statPendingTxns').textContent = state.transactions.filter((t) => t.status === 'Pending').length;
     document.getElementById('statFlaggedTxns').textContent = state.transactions.filter((t) => t.status === 'Flagged').length;
 
-    UI.renderBarChart('customerActivityChart', [
-      { label: 'Mon', value: 320 },
-      { label: 'Tue', value: 148 },
-      { label: 'Wed', value: 490 },
-      { label: 'Thu', value: 2450, variant: 'is-danger' },
-      { label: 'Fri', value: 620, variant: 'is-warning' },
-      { label: 'Sat', value: 180, variant: 'is-teal' },
-      { label: 'Sun', value: 260, variant: 'is-teal' },
-    ]);
+    UI.renderBarChart(
+      'customerActivityChart',
+      [
+        { label: 'Mon', value: 320 },
+        { label: 'Tue', value: 148 },
+        { label: 'Wed', value: 490 },
+        { label: 'Thu', value: 2450, variant: 'is-danger' },
+        { label: 'Fri', value: 620, variant: 'is-warning' },
+        { label: 'Sat', value: 180, variant: 'is-teal' },
+        { label: 'Sun', value: 260, variant: 'is-teal' },
+      ],
+      { valuePrefix: '$' }
+    );
 
     const alertsBox = document.getElementById('overviewAlertsList');
     if (!state.alerts.length) {

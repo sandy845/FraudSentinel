@@ -119,18 +119,24 @@ window.FraudSentinelPortal = (function () {
   }
 
   /**
-   * Render a simple CSS bar chart inside a container.
+   * Render an interactive, animated bar chart inside a container.
    */
-  function renderBarChart(containerId, items) {
+  function renderBarChart(containerId, items, options = {}) {
     const el = document.getElementById(containerId);
     if (!el) return;
+    const prefix = options.valuePrefix || '';
+    const suffix = options.valueSuffix || '';
     const maxVal = Math.max(...items.map((i) => i.value), 1);
+
     el.innerHTML = items
-      .map((item) => {
+      .map((item, idx) => {
         const pct = Math.max(10, Math.round((item.value / maxVal) * 100));
         const variant = item.variant ? ` ${item.variant}` : '';
+        const formatted = item.formattedValue || `${prefix}${Number(item.value || 0).toLocaleString('en-US')}${suffix}`;
+        const delayMs = idx * 55;
         return `
-          <div class="fs-bar-col" title="${escapeHtml(item.label)}: ${item.value}">
+          <div class="fs-bar-col" tabindex="0" role="button" aria-label="${escapeHtml(item.label)}: ${escapeHtml(formatted)}" style="--bar-delay: ${delayMs}ms">
+            <span class="fs-bar-tooltip">${escapeHtml(item.label)} &middot; ${escapeHtml(formatted)}</span>
             <div class="fs-bar-track">
               <div class="fs-bar-fill${variant}" style="height: ${pct}%"></div>
             </div>
@@ -139,6 +145,29 @@ window.FraudSentinelPortal = (function () {
         `;
       })
       .join('');
+
+    const cols = el.querySelectorAll('.fs-bar-col');
+    cols.forEach((col) => {
+      col.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasActive = col.classList.contains('is-active');
+        cols.forEach((c) => c.classList.remove('is-active'));
+        if (!wasActive) {
+          col.classList.add('is-active');
+          el.classList.add('has-active');
+        } else {
+          el.classList.remove('has-active');
+        }
+      });
+    });
+
+    if (!el.dataset.chartOutsideBound) {
+      el.dataset.chartOutsideBound = 'true';
+      document.addEventListener('click', () => {
+        el.classList.remove('has-active');
+        el.querySelectorAll('.fs-bar-col.is-active').forEach((c) => c.classList.remove('is-active'));
+      });
+    }
   }
 
   /**

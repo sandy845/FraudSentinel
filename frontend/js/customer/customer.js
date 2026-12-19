@@ -96,6 +96,21 @@
     }));
 
     if (state.profile) {
+      const displayName = (state.profile.full_name || state.profile.email || 'User').trim();
+      const firstName = displayName.split(/\s+/)[0] || displayName;
+      const initials = displayName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('') || 'U';
+
+      const welcomeEl = document.getElementById('customerWelcomeTitle');
+      const headerNameEl = document.getElementById('customerHeaderName');
+      const avatarEl = document.getElementById('customerAvatar');
+      if (welcomeEl) welcomeEl.textContent = `Welcome back, ${firstName}`;
+      if (headerNameEl) headerNameEl.textContent = displayName;
+      if (avatarEl) avatarEl.textContent = initials;
+
       document.getElementById('profName').value = state.profile.full_name || '';
       document.getElementById('profEmail').value = state.profile.email || '';
       document.getElementById('profMobile').value = state.profile.mobile || '';

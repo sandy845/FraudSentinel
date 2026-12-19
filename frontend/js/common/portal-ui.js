@@ -246,6 +246,41 @@ window.FraudSentinelPortal = (function () {
     return { mode: 'supabase', client, user: session.user, profile };
   }
 
+  /**
+   * Build a 7-day chart series from real timestamped records.
+   */
+  function buildLast7DaysSeries(records, { mode = 'sum', valueKey = 'amount', dateKey = 'date' } = {}) {
+    const days = [];
+    const byDay = {};
+    const now = new Date();
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const isoDay = d.toISOString().slice(0, 10);
+      const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+      const entry = { isoDay, label, value: 0, hasFlagged: false, hasPending: false };
+      days.push(entry);
+      byDay[isoDay] = entry;
+    }
+
+    (records || []).forEach((rec) => {
+      const rawDate = String(rec[dateKey] || rec.created_at || rec.timestamp || '').slice(0, 10);
+      const bucket = byDay[rawDate];
+      if (!bucket) return;
+      bucket.value += mode === 'count' ? 1 : Number(rec[valueKey] || 0);
+      const status = String(rec.status || rec.result || '').toLowerCase();
+      if (status === 'flagged' || status === 'high' || status === 'rejected') bucket.hasFlagged = true;
+      else if (status === 'pending' || status === 'medium') bucket.hasPending = true;
+    });
+
+    return days.map((d) => ({
+      label: d.label,
+      value: Math.round(d.value * 100) / 100,
+      variant: d.hasFlagged ? 'is-danger' : d.hasPending ? 'is-warning' : d.value > 0 ? 'is-teal' : '',
+    }));
+  }
+
   return {
     initSidebarToggle,
     initViewSwitcher,
@@ -255,5 +290,6 @@ window.FraudSentinelPortal = (function () {
     escapeHtml,
     formatCurrency,
     renderBarChart,
+    buildLast7DaysSeries,
   };
 })();

@@ -71,6 +71,7 @@
       status: t.status,
       riskScore: t.risk_score,
       riskLevel: t.risk_level,
+      createdAt: (t.created_at || '').slice(0, 16).replace('T', ' '),
     }));
 
     state.alerts = (alertRes.data || []).map((a) => ({
@@ -122,15 +123,23 @@
     document.getElementById('admStatOpenInv').textContent = state.investigations.filter((i) => i.status !== 'Closed').length;
     document.getElementById('admStatApprovals').textContent = state.businesses.filter((b) => b.status === 'Pending').length;
 
-    UI.renderBarChart('admActivityChart', [
-      { label: 'Mon', value: 42 },
-      { label: 'Tue', value: 58 },
-      { label: 'Wed', value: 39 },
-      { label: 'Thu', value: 74, variant: 'is-warning' },
-      { label: 'Fri', value: 65 },
-      { label: 'Sat', value: 48, variant: 'is-teal' },
-      { label: 'Sun', value: 53, variant: 'is-teal' },
-    ]);
+    const admChartItems =
+      state.mode === 'supabase'
+        ? UI.buildLast7DaysSeries(
+            [...state.transactions.map((t) => ({ date: t.createdAt || '', status: t.status })), ...state.auditLogs.map((l) => ({ date: l.timestamp, status: l.result }))],
+            { mode: 'count', dateKey: 'date' }
+          )
+        : [
+            { label: 'Mon', value: 42 },
+            { label: 'Tue', value: 58 },
+            { label: 'Wed', value: 39 },
+            { label: 'Thu', value: 74, variant: 'is-warning' },
+            { label: 'Fri', value: 65 },
+            { label: 'Sat', value: 48, variant: 'is-teal' },
+            { label: 'Sun', value: 53, variant: 'is-teal' },
+          ];
+
+    UI.renderBarChart('admActivityChart', admChartItems, { valueSuffix: ' events' });
 
     document.getElementById('admRecentEventsTbody').innerHTML = state.auditLogs
       .slice(0, 4)

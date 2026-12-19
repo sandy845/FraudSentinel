@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Login | FraudSentinel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+</head>
+<body class="fs-auth-body">
+  <div class="fs-auth-wrapper">
+    <!-- Left Branded Panel -->
+    <aside class="fs-auth-brand-panel" aria-label="FraudSentinel Security Overview">
+      <a href="../../index.html" class="fs-auth-brand-link">
+        <img src="../../assets/logo/fraudsentinel-logo.svg" alt="FraudSentinel Logo" width="34" height="34">
+        <span class="fs-auth-brand-name">FraudSentinel</span>
+      </a>
+
+      <div>
+        <span class="fs-auth-panel-tag">CUSTOMER PROTECTION</span>
+        <h1 class="fs-auth-panel-title">Monitor Every Payment With Confidence.</h1>
+        <p class="fs-auth-panel-desc">
+          Access your personal transaction visibility, real-time security alerts, and suspicious activity reporting in one secure portal.
+        </p>
+
+        <div class="fs-auth-highlights">
+          <div class="fs-auth-highlight-item">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            <span>Rule-based risk evaluation on digital payment activity</span>
+          </div>
+          <div class="fs-auth-highlight-item">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span>Immediate notifications for flagged or unusual transactions</span>
+          </div>
+          <div class="fs-auth-highlight-item">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <span>Prepared for isolated Supabase Authentication &amp; RLS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fs-auth-panel-footer">
+        Detect. Protect. Prevent. &middot; FraudSentinel Platform
+      </div>
+    </aside>
+
+    <!-- Right Form Area -->
+    <main class="fs-auth-main">
+      <div class="fs-auth-container">
+        <div class="fs-auth-mobile-header">
+          <a href="../../index.html" class="fs-auth-brand-link text-dark">
+            <img src="../../assets/logo/fraudsentinel-logo.svg" alt="FraudSentinel Logo" width="30" height="30">
+            <span class="fs-auth-brand-name text-dark">FraudSentinel</span>
+          </a>
+        </div>
+
+        <a href="../../index.html" class="fs-auth-back-link">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          Back to Landing Page
+        </a>
+
+        <nav class="fs-portal-switcher" aria-label="Select portal login">
+          <a href="customer-login.html" class="fs-portal-tab active" aria-current="page">Customer Portal</a>
+          <a href="business-login.html" class="fs-portal-tab">Business Portal</a>
+        </nav>
+
+        <div class="fs-auth-card">
+          <h2 class="fs-auth-title">Customer Sign In</h2>
+          <p class="fs-auth-subtitle">Sign in to review your payment activity and security alerts.</p>
+
+          <div id="authAlertContainer" aria-live="polite"></div>
+
+          <form id="loginForm" data-portal-type="customer" novalidate>
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label fs-form-label">Email address</label>
+              <input type="email" class="form-control fs-form-control" id="loginEmail" placeholder="name@example.com" autocomplete="email" required>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="loginPassword" class="form-label fs-form-label">Password</label>
+              <div class="fs-password-group">
+                <input type="password" class="form-control fs-form-control" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+                <button type="button" class="fs-password-toggle" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback">Password must be at least 8 characters.</div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label class="form-check-label small text-secondary" for="rememberMe">Remember me</label>
+              </div>
+              <a href="forgot-password.html" class="fs-auth-link small">Forgot password?</a>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn fs-btn-primary" id="loginSubmitBtn">
+                Sign In to Customer Portal
+              </button>
+            </div>
+          </form>
+
+          <div class="fs-auth-divider"></div>
+
+          <p class="text-center small text-secondary mb-2">
+            Don't have a customer account?
+            <a href="customer-register.html" class="fs-auth-link">Create Customer Account</a>
+          </p>
+          <p class="text-center small text-secondary mb-0">
+            Need to verify your email?
+            <a href="verify-email.html" class="fs-auth-link">Email Verification UI</a>
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase-client.js"></script>
+  <script src="../../js/common/utils.js"></script>
+  <script src="../../js/auth/auth.js"></script>
+</body>
+</html>

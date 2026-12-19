@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FraudSentinel — An Intelligent Digital Payment Fraud Detection and Security Platform. Detect. Protect. Prevent.">
+  <title>FraudSentinel | Intelligent Digital Payment Security</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- FraudSentinel Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Skip to main content for keyboard accessibility -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- =========================================================
+       SECTION 1: NAVIGATION BAR
+       ========================================================= -->
+  <header class="site-header sticky-top" id="siteHeader">
+    <nav class="navbar navbar-expand-lg fs-navbar" aria-label="Primary Navigation">
+      <div class="container">
+        <!-- Left: Brand Logo -->
+        <a class="navbar-brand fs-brand" href="#home" aria-label="FraudSentinel Home">
+          <span class="fs-brand-icon" aria-hidden="true">
+            <img src="assets/logo/fraudsentinel-logo.svg" alt="" width="34" height="34">
+          </span>
+          <span class="fs-brand-text">
+            <span class="fs-brand-name">FraudSentinel</span>
+          </span>
+        </a>
+
+        <!-- Mobile Hamburger Toggle -->
+        <button
+          class="navbar-toggler fs-navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#primaryNav"
+          aria-controls="primaryNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation menu"
+        >
+          <i class="bi bi-list fs-toggler-icon" aria-hidden="true"></i>
+        </button>
+
+        <!-- Middle Links & Right Actions -->
+        <div class="collapse navbar-collapse" id="primaryNav">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fs-nav-list">
+            <li class="nav-item">
+              <a class="nav-link fs-nav-link active" href="#home" data-section="home">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link fs-nav-link" href="#features" data-section="features">Features</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link fs-nav-link" href="#how-it-works" data-section="how-it-works">How It Works</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link fs-nav-link" href="#solutions" data-section="solutions">Solutions</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link fs-nav-link" href="#about" data-section="about">About</a>
+            </li>
+          </ul>
+
+          <div class="fs-nav-actions d-flex align-items-center gap-2">
+            <a href="pages/auth/customer-login.html" class="btn fs-btn-ghost">
+              Login
+            </a>
+            <a href="pages/auth/customer-register.html" class="btn fs-btn-primary">
+              Get Started
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- =========================================================
+         SECTION 2: HERO SECTION
+         ========================================================= -->
+    <section class="fs-hero" id="home" aria-labelledby="heroHeading">
+      <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+          <!-- Left Column: Copy & Actions -->
+          <div class="col-lg-6">
+            <div class="fs-hero-content">
+              <p class="fs-eyebrow">PAYMENT INTELLIGENCE &amp; SECURITY</p>
+              <h1 class="fs-hero-title" id="heroHeading">
+                Secure Every Transaction. Detect Every Threat.
+              </h1>
+              <p class="fs-hero-description">
+                Protect digital payments with intelligent transaction monitoring, risk analysis and real-time fraud alerts. Stay informed, identify suspicious activity and strengthen payment security.
+              </p>
+
+              <div class="fs-hero-actions d-flex flex-wrap gap-3">
+                <a href="#features" class="btn fs-btn-primary fs-btn-lg">
+                  Explore Platform
+                  <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                </a>
+                <a href="pages/auth/customer-register.html" class="btn fs-btn-outline fs-btn-lg">
+                  Get Started
+                </a>
+              </div>
+
+              <ul class="fs-hero-trust list-unstyled d-flex flex-wrap gap-3 gap-md-4 mb-0" aria-label="Core platform capabilities">
+                <li class="fs-hero-trust-item">
+                  <i class="bi bi-shield-check" aria-hidden="true"></i>
+                  <span>Intelligent Risk Monitoring</span>
+                </li>
+                <li class="fs-hero-trust-item">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                  <span>Transaction Visibility</span>
+                </li>
+                <li class="fs-hero-trust-item">
+                  <i class="bi bi-lock" aria-hidden="true"></i>
+                  <span>Security-focused Design</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right Column: HTML/CSS SaaS Dashboard Preview -->
+          <div class="col-lg-6">
+            <div class="fs-dashboard-preview" role="region" aria-label="Interactive SaaS Dashboard Preview using demonstration data">
+              <!-- Top Window Chrome -->
+              <div class="fs-dash-topbar">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fs-dash-dot fs-dot-red" aria-hidden="true"></span>
+                  <span class="fs-dash-dot fs-dot-amber" aria-hidden="true"></span>
+                  <span class="fs-dash-dot fs-dot-green" aria-hidden="true"></span>
+                  <span class="fs-dash-title ms-2">FraudSentinel Monitor</span>
+                </div>
+                <span class="fs-demo-badge" title="Illustrative sample data for demonstration">
+                  <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                  Demonstration Data
+                </span>
+              </div>
+
+              <!-- Dashboard Body -->
+              <div class="fs-dash-body">
+                <!-- Top Row: Risk Monitoring + Security Alert -->
+                <div class="row g-3 mb-3">
+                  <!-- Risk Monitoring Card -->
+                  <div class="col-sm-6">
+                    <div class="fs-dash-card h-100">
+                      <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="fs-dash-card-label">Risk Monitoring</span>
+                        <span class="fs-status-pill fs-pill-info">Active Rules</span>
+                      </div>
+                      <div class="d-flex align-items-baseline gap-2 mb-2">
+                        <span class="fs-dash-metric">Low</span>
+                        <span class="fs-dash-submetric">Sample Risk Index: 18/100</span>
+                      </div>
+                      <!-- Risk Distribution Visualization -->
+                      <div class="fs-risk-dist-label d-flex justify-content-between mb-1">
+                        <span>Risk Distribution</span>
+                        <span>Sample Mix</span>
+                      </div>
+                      <div class="fs-risk-bar" role="img" aria-label="Sample risk distribution: 76% low risk, 16% medium risk, 8% high risk">
+                        <span class="fs-risk-seg fs-seg-low" style="width: 76%"></span>
+                        <span class="fs-risk-seg fs-seg-med" style="width: 16%"></span>
+                        <span class="fs-risk-seg fs-seg-high" style="width: 8%"></span>
+                      </div>
+                      <div class="fs-risk-legend d-flex justify-content-between mt-2">
+                        <span><i class="fs-legend-dot fs-seg-low"></i>Low 76%</span>
+                        <span><i class="fs-legend-dot fs-seg-med"></i>Med 16%</span>
+                        <span><i class="fs-legend-dot fs-seg-high"></i>High 8%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Security Alert Card -->
+                  <div class="col-sm-6">
+                    <div class="fs-dash-card fs-dash-alert-card h-100">
+                      <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="fs-dash-card-label">Security Alert</span>
+                        <span class="fs-status-pill fs-pill-danger">
+                          <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>Flagged
+                        </span>
+                      </div>
+                      <p class="fs-alert-title mb-1">Unusual Velocity Pattern</p>
+                      <p class="fs-alert-meta mb-2">TXN-8492 &middot; Sample Amount: $2,450.00</p>
+                      <div class="fs-alert-footer d-flex align-items-center justify-content-between pt-2">
+                        <span class="fs-alert-rule">Rule: Cross-border check</span>
+                        <span class="fs-alert-action">Held for Review</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Middle Row: Small Analytics Chart -->
+                <div class="fs-dash-card mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fs-dash-card-label">Sample Activity Overview</span>
+                    <span class="fs-dash-submetric">7-Day Illustration</span>
+                  </div>
+                  <div class="fs-mini-chart" role="img" aria-label="Illustrative 7-day transaction monitoring bar chart">
+                    <div class="fs-chart-col">
+                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 52%"></div></div>
+                      <span>Mon</span>
+                    </div>
+                    <div class="fs-chart-col">
+                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 68%"></div></div>
+                      <span>Tue</span>
+                    </div>
+                    <div class="fs-chart-col">
+                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 45%"></div></div>
+                      <span>Wed</span>
+                    </div>
+                    <div class="fs-chart-col">
+                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar fs-bar-warn" style="height: 84%"></div></div>
+                      <span>Thu</span>
+                    </div>
+                    <div class="fs-chart-col">
+                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 60%"></div></div>
+                      <span>Fri</span>
+                    </div>
+                    <div class="fs-chart-col">
+                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 42%"></div></div>
+                      <span>Sat</span>
+                    </div>
+                    <div class="fs-chart-col">
+                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar fs-bar-accent" style="height: 72%"></div></div>
+                      <span>Sun</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Row: Transaction Activity Card -->
+                <div class="fs-dash-card">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fs-dash-card-label">Recent Transaction Activity</span>
+                    <span class="fs-dash-submetric">Sample Feed</span>
+                  </div>
+                  <div class="fs-txn-list">
+                    <div class="fs-txn-row">
+                      <div class="fs-txn-info">
+                        <span class="fs-txn-id">TXN-8494</span>
+                        <span class="fs-txn-desc">Digital Wallet Transfer</span>
+                      </div>
+                      <div class="fs-txn-right">
+                        <span class="fs-txn-amount">$148.00</span>
+                        <span class="fs-status-pill fs-pill-success">Approved</span>
+                      </div>
+                    </div>
+                    <div class="fs-txn-row">
+                      <div class="fs-txn-info">
+                        <span class="fs-txn-id">TXN-8493</span>
+                        <span class="fs-txn-desc">Card-Not-Present Checkout</span>
+                      </div>
+                      <div class="fs-txn-right">
+                        <span class="fs-txn-amount">$620.00</span>
+                        <span class="fs-status-pill fs-pill-warning">Review</span>
+                      </div>
+                    </div>
+                    <div class="fs-txn-row">
+                      <div class="fs-txn-info">
+                        <span class="fs-txn-id">TXN-8492</span>
+                        <span class="fs-txn-desc">High-Value Wire Simulation</span>
+                      </div>
+                      <div class="fs-txn-right">
+                        <span class="fs-txn-amount">$2,450.00</span>
+                        <span class="fs-status-pill fs-pill-danger">Flagged</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: TRUST INDICATORS
+         ========================================================= -->
+    <section class="fs-trust-strip" aria-label="Platform capabilities summary">
+      <div class="container">
+        <div class="row g-3 text-center text-md-start">
+          <div class="col-6 col-lg-3">
+            <div class="fs-trust-item">
+              <div class="fs-trust-icon" aria-hidden="true">
+                <i class="bi bi-activity"></i>
+              </div>
+              <span class="fs-trust-label">Real-Time Monitoring</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fs-trust-item">
+              <div class="fs-trust-icon" aria-hidden="true">
+                <i class="bi bi-sliders"></i>
+              </div>
+              <span class="fs-trust-label">Risk Analysis</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fs-trust-item">
+              <div class="fs-trust-icon" aria-hidden="true">
+                <i class="bi bi-bell"></i>
+              </div>
+              <span class="fs-trust-label">Fraud Alerts</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fs-trust-item">
+              <div class="fs-trust-icon" aria-hidden="true">
+                <i class="bi bi-layers"></i>
+              </div>
+              <span class="fs-trust-label">Transaction Visibility</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: PLATFORM FEATURES
+         ========================================================= -->
+    <section class="fs-section" id="features" aria-labelledby="featuresHeading">
+      <div class="container">
+        <div class="fs-section-header text-center mx-auto">
+          <h2 class="fs-section-title" id="featuresHeading">
+            Everything You Need to Monitor Payment Security.
+          </h2>
+          <p class="fs-section-subtitle">
+            One platform to monitor transactions, assess risks and manage suspicious payment activities.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <!-- Feature 1 -->
+          <div class="col-md-6 col-lg-3">
+            <article class="fs-feature-card h-100" tabindex="0">
+              <div class="fs-feature-icon" aria-hidden="true">
+                <i class="bi bi-credit-card-2-front"></i>
+              </div>
+              <h3 class="fs-feature-title">Transaction Monitoring</h3>
+              <p class="fs-feature-desc">
+                Track and review digital payment activities.
+              </p>
+            </article>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="col-md-6 col-lg-3">
+            <article class="fs-feature-card h-100" tabindex="0">
+              <div class="fs-feature-icon" aria-hidden="true">
+                <i class="bi bi-radar"></i>
+              </div>
+              <h3 class="fs-feature-title">Intelligent Fraud Detection</h3>
+              <p class="fs-feature-desc">
+                Identify potentially suspicious transaction patterns.
+              </p>
+            </article>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="col-md-6 col-lg-3">
+            <article class="fs-feature-card h-100" tabindex="0">
+              <div class="fs-feature-icon" aria-hidden="true">
+                <i class="bi bi-shield-exclamation"></i>
+              </div>
+              <h3 class="fs-feature-title">Risk Assessment</h3>
+              <p class="fs-feature-desc">
+                Evaluate transaction risk using configurable security rules.
+              </p>
+            </article>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="col-md-6 col-lg-3">
+            <article class="fs-feature-card h-100" tabindex="0">
+              <div class="fs-feature-icon" aria-hidden="true">
+                <i class="bi bi-bell-fill"></i>
+              </div>
+              <h3 class="fs-feature-title">Security Alerts</h3>
+              <p class="fs-feature-desc">
+                Receive notifications about suspicious activities.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: HOW IT WORKS
+         ========================================================= -->
+    <section class="fs-section fs-section-alt" id="how-it-works" aria-labelledby="howItWorksHeading">
+      <div class="container">
+        <div class="fs-section-header text-center mx-auto">
+          <h2 class="fs-section-title" id="howItWorksHeading">
+            Security That Works at Every Transaction.
+          </h2>
+        </div>
+
+        <div class="fs-workflow" role="list" aria-label="Four-step transaction security workflow">
+          <!-- Step 1 -->
+          <div class="fs-workflow-step" role="listitem">
+            <div class="fs-step-badge">STEP 1</div>
+            <div class="fs-step-icon" aria-hidden="true">
+              <i class="bi bi-send"></i>
+            </div>
+            <h3 class="fs-step-title">Initiate Transaction</h3>
+            <p class="fs-step-desc">A customer initiates a simulated payment.</p>
+          </div>
+
+          <div class="fs-workflow-connector" aria-hidden="true">
+            <i class="bi bi-arrow-right"></i>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="fs-workflow-step" role="listitem">
+            <div class="fs-step-badge">STEP 2</div>
+            <div class="fs-step-icon" aria-hidden="true">
+              <i class="bi bi-search"></i>
+            </div>
+            <h3 class="fs-step-title">Analyse Activity</h3>
+            <p class="fs-step-desc">The system evaluates transaction characteristics.</p>
+          </div>
+
+          <div class="fs-workflow-connector" aria-hidden="true">
+            <i class="bi bi-arrow-right"></i>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="fs-workflow-step" role="listitem">
+            <div class="fs-step-badge">STEP 3</div>
+            <div class="fs-step-icon" aria-hidden="true">
+              <i class="bi bi-cpu"></i>
+            </div>
+            <h3 class="fs-step-title">Assess Risk</h3>
+            <p class="fs-step-desc">The risk engine evaluates configured security rules.</p>
+          </div>
+
+          <div class="fs-workflow-connector" aria-hidden="true">
+            <i class="bi bi-arrow-right"></i>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="fs-workflow-step" role="listitem">
+            <div class="fs-step-badge">STEP 4</div>
+            <div class="fs-step-icon" aria-hidden="true">
+              <i class="bi bi-check2-circle"></i>
+            </div>
+            <h3 class="fs-step-title">Take Action</h3>
+            <p class="fs-step-desc">The transaction is approved, held for verification or rejected in the simulation.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 6: SOLUTIONS
+         ========================================================= -->
+    <section class="fs-section" id="solutions" aria-labelledby="solutionsHeading">
+      <div class="container">
+        <div class="fs-section-header text-center mx-auto">
+          <h2 class="fs-section-title" id="solutionsHeading">
+            Tailored Protection for Customers and Businesses.
+          </h2>
+          <p class="fs-section-subtitle">
+            Dedicated portals designed around distinct payment monitoring and fraud investigation needs.
+          </p>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+          <!-- Card A: Customer Protection -->
+          <div class="col-lg-6">
+            <article class="fs-solution-card fs-solution-customer h-100 d-flex flex-column">
+              <div class="fs-solution-tag">CUSTOMER PROTECTION</div>
+              <h3 class="fs-solution-title">Personal Payment Visibility &amp; Alerts</h3>
+              <p class="fs-solution-desc">
+                Monitor your payment activity, receive security alerts and report suspicious transactions.
+              </p>
+
+              <ul class="fs-solution-list list-unstyled mb-4">
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Personal transaction history</span>
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Security notifications</span>
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Suspicious activity reporting</span>
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Account security settings</span>
+                </li>
+              </ul>
+
+              <div class="mt-auto">
+                <a href="pages/customer/dashboard.html" class="btn fs-btn-primary w-100 w-sm-auto">
+                  Explore Customer Portal
+                  <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <!-- Card B: Business Security -->
+          <div class="col-lg-6">
+            <article class="fs-solution-card fs-solution-business h-100 d-flex flex-column">
+              <div class="fs-solution-tag fs-tag-teal">BUSINESS SECURITY</div>
+              <h3 class="fs-solution-title">Enterprise Risk &amp; Investigation Control</h3>
+              <p class="fs-solution-desc">
+                Monitor business transactions, review potential fraud alerts and investigate suspicious activities.
+              </p>
+
+              <ul class="fs-solution-list list-unstyled mb-4">
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Transaction monitoring</span>
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Fraud alerts</span>
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Risk analytics</span>
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Investigation management</span>
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Business reporting</span>
+                </li>
+              </ul>
+
+              <div class="mt-auto">
+                <a href="pages/business/dashboard.html" class="btn fs-btn-accent w-100 w-sm-auto">
+                  Explore Business Portal
+                  <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 7: SECURITY AND TRUST
+         ========================================================= -->
+    <section class="fs-section fs-section-alt" id="about" aria-labelledby="securityHeading">
+      <div class="container">
+        <div class="row g-4 g-lg-5 align-items-center">
+          <div class="col-lg-5">
+            <p class="fs-eyebrow">ARCHITECTURE &amp; GOVERNANCE</p>
+            <h2 class="fs-section-title" id="securityHeading">
+              Security Is Built Into the Platform.
+            </h2>
+            <p class="fs-section-subtitle mb-0">
+              FraudSentinel is architected with defense-in-depth principles so every portal, transaction record, and investigation action remains protected and auditable.
+            </p>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div class="fs-security-item">
+                  <i class="bi bi-key" aria-hidden="true"></i>
+                  <div>
+                    <h3 class="fs-security-title">Secure authentication</h3>
+                    <p class="fs-security-desc">Structured sign-in flows designed for isolated user sessions.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="fs-security-item">
+                  <i class="bi bi-person-badge" aria-hidden="true"></i>
+                  <div>
+                    <h3 class="fs-security-title">Role-based access control</h3>
+                    <p class="fs-security-desc">Clear permission boundaries across customer, business, and admin roles.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="fs-security-item">
+                  <i class="bi bi-database-lock" aria-hidden="true"></i>
+                  <div>
+                    <h3 class="fs-security-title">Database access policies</h3>
+                    <p class="fs-security-desc">Row-level policy readiness to isolate tenant and account records.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="fs-security-item">
+                  <i class="bi bi-shield-check" aria-hidden="true"></i>
+                  <div>
+                    <h3 class="fs-security-title">Transaction validation</h3>
+                    <p class="fs-security-desc">Structured input and rule verification prior to risk scoring.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="fs-security-item">
+                  <i class="bi bi-journal-text" aria-hidden="true"></i>
+                  <div>
+                    <h3 class="fs-security-title">Security audit logs</h3>
+                    <p class="fs-security-desc">Traceable event logging for alerts, reviews, and status changes.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="fs-security-item">
+                  <i class="bi bi-file-earmark-lock" aria-hidden="true"></i>
+                  <div>
+                    <h3 class="fs-security-title">Data protection practices</h3>
+                    <p class="fs-security-desc">Minimal client-side exposure with server-side secret separation.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 8: CALL TO ACTION
+         ========================================================= -->
+    <section class="fs-cta-section" aria-labelledby="ctaHeading">
+      <div class="container">
+        <div class="fs-cta-card text-center">
+          <h2 class="fs-cta-title" id="ctaHeading">
+            Take Control of Your Payment Security.
+          </h2>
+          <p class="fs-cta-desc mx-auto">
+            Discover a smarter way to monitor digital transactions and manage payment risks.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="pages/auth/customer-register.html" class="btn fs-btn-accent fs-btn-lg">
+              Get Started
+            </a>
+            <a href="#features" class="btn fs-btn-cta-outline fs-btn-lg">
+              Explore Features
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       SECTION 9: FOOTER
+       ========================================================= -->
+  <footer class="fs-footer">
+    <div class="container">
+      <div class="row g-4 pb-4">
+        <!-- Brand Column -->
+        <div class="col-lg-4">
+          <a class="fs-footer-brand d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="#home">
+            <img src="assets/logo/fraudsentinel-logo.svg" alt="FraudSentinel Logo" width="30" height="30">
+            <span class="fs-footer-brand-name">FraudSentinel</span>
+          </a>
+          <p class="fs-footer-tagline mb-2">Detect. Protect. Prevent.</p>
+          <p class="fs-footer-desc mb-0">
+            An intelligent digital payment fraud detection and security platform for monitoring transactions, assessing risk, and managing suspicious activity.
+          </p>
+        </div>
+
+        <!-- Product Column -->
+        <div class="col-6 col-md-4 col-lg-3">
+          <h3 class="fs-footer-heading">Product</h3>
+          <ul class="fs-footer-links list-unstyled mb-0">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="pages/customer/dashboard.html">Customer Portal</a></li>
+            <li><a href="pages/business/dashboard.html">Business Portal</a></li>
+            <li><a href="pages/admin/dashboard.html">Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <!-- Resources Column -->
+        <div class="col-6 col-md-4 col-lg-3">
+          <h3 class="fs-footer-heading">Resources</h3>
+          <ul class="fs-footer-links list-unstyled mb-0">
+            <li><a href="#about">About</a></li>
+            <li>
+              <a
+                href="#contact-placeholder"
+                data-placeholder-trigger
+                data-placeholder-title="Contact FraudSentinel"
+                data-placeholder-desc="A dedicated contact page and support intake form are not yet implemented in this frontend-only release."
+              >
+                Contact
+              </a>
+            </li>
+            <li>
+              <a
+                href="#documentation-placeholder"
+                data-placeholder-trigger
+                data-placeholder-title="Platform Documentation"
+                data-placeholder-desc="Technical documentation and API guides will be published as the backend and portal modules are implemented."
+              >
+                Documentation
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Legal Column -->
+        <div class="col-12 col-md-4 col-lg-2">
+          <h3 class="fs-footer-heading">Legal</h3>
+          <ul class="fs-footer-links list-unstyled mb-0">
+            <li>
+              <a
+                href="#privacy-placeholder"
+                data-placeholder-trigger
+                data-placeholder-title="Privacy Policy (Placeholder)"
+                data-placeholder-desc="The official Privacy Policy document is not yet published. This placeholder prevents broken links during frontend development."
+              >
+                Privacy Policy
+              </a>
+            </li>
+            <li>
+              <a
+                href="#terms-placeholder"
+                data-placeholder-trigger
+                data-placeholder-title="Terms of Service (Placeholder)"
+                data-placeholder-desc="The official Terms of Service document is not yet published. This placeholder prevents broken links during frontend development."
+              >
+                Terms of Service
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="fs-footer-bottom d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 pt-4">
+        <p class="mb-0">&copy; <span id="currentYear">2026</span> FraudSentinel. All rights reserved.</p>
+        <p class="mb-0 fs-footer-note">Frontend Preview &middot; Public Landing Page</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       PLACEHOLDER MODAL FOR UPCOMING PORTALS & PAGES
+       ========================================================= -->
+  <div
+    class="modal fade"
+    id="placeholderModal"
+    tabindex="-1"
+    aria-labelledby="placeholderModalTitle"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content fs-modal-content">
+        <div class="modal-header fs-modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="fs-modal-badge" aria-hidden="true">
+              <i class="bi bi-shield-lock"></i>
+            </span>
+            <h2 class="modal-title fs-modal-title" id="placeholderModalTitle">
+              Upcoming Feature
+            </h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close dialog"></button>
+        </div>
+        <div class="modal-body fs-modal-body">
+          <p id="placeholderModalDesc" class="mb-3"></p>
+          <div class="fs-modal-notice">
+            <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+            <span>Current Phase: Public Landing Page (Frontend Only)</span>
+          </div>
+        </div>
+        <div class="modal-footer fs-modal-footer">
+          <button type="button" class="btn fs-btn-primary" data-bs-dismiss="modal">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <!-- FraudSentinel Script -->
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -142,6 +142,22 @@
             </div>
           </form>
 
+          <div id="otpVerificationBox" class="d-none">
+            <p class="small text-secondary mb-3">
+              Enter the 6-digit verification code sent to <strong id="otpTargetEmail"></strong> (you can read it on your phone and type it here):
+            </p>
+            <form id="otpVerifyForm" novalidate>
+              <div class="mb-3">
+                <label for="otpCodeInput" class="form-label fs-form-label">6-Digit Verification Code</label>
+                <input type="text" class="form-control fs-form-control text-center fw-bold fs-5" id="otpCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required>
+              </div>
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn fs-btn-primary" id="verifyOtpBtn">Verify &amp; Open Customer Portal</button>
+                <button type="button" class="btn fs-btn-outline btn-sm" id="resendOtpBtn">Resend Verification Code</button>
+              </div>
+            </form>
+          </div>
+
           <div class="fs-auth-divider"></div>
 
           <p class="text-center small text-secondary mb-0">

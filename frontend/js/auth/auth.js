@@ -22,6 +22,84 @@
     return client;
   }
 
+  function activateOtpVerification(client, { form, email, role, redirectUrl }) {
+    const box = document.getElementById('otpVerificationBox');
+    const targetEmailEl = document.getElementById('otpTargetEmail');
+    const otpForm = document.getElementById('otpVerifyForm');
+    const otpInput = document.getElementById('otpCodeInput');
+    const verifyBtn = document.getElementById('verifyOtpBtn');
+    const resendBtn = document.getElementById('resendOtpBtn');
+
+    if (!box || !otpForm || !otpInput) return false;
+
+    form.classList.add('d-none');
+    box.classList.remove('d-none');
+    if (targetEmailEl) targetEmailEl.textContent = email;
+    otpInput.focus();
+
+    if (!otpForm.dataset.bound) {
+      otpForm.dataset.bound = 'true';
+      otpForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        Utils.clearAlert('authAlertContainer');
+        const token = otpInput.value.trim();
+        if (!/^\d{6}$/.test(token)) {
+          Utils.showAlert('authAlertContainer', 'error', 'Please enter the 6-digit verification code from your email.');
+          return;
+        }
+
+        Utils.setButtonLoading(verifyBtn, true, 'Verifying code...');
+        try {
+          const { error } = await client.auth.verifyOtp({
+            email,
+            token,
+            type: 'signup',
+          });
+          if (error) {
+            Utils.showAlert('authAlertContainer', 'error', error.message);
+            return;
+          }
+          const msg =
+            role === 'business'
+              ? 'Email verified! Your business is Pending Approval. Opening Business Portal...'
+              : 'Email verified! Opening your Customer Portal...';
+          Utils.showAlert('authAlertContainer', role === 'business' ? 'warning' : 'success', msg);
+          setTimeout(() => {
+            window.location.href = role === 'business' ? '../business/dashboard.html?status=pending' : '../customer/dashboard.html';
+          }, 600);
+        } catch (err) {
+          Utils.showAlert('authAlertContainer', 'error', err.message || 'Verification failed.');
+        } finally {
+          Utils.setButtonLoading(verifyBtn, false);
+        }
+      });
+
+      if (resendBtn) {
+        resendBtn.addEventListener('click', async () => {
+          Utils.clearAlert('authAlertContainer');
+          Utils.setButtonLoading(resendBtn, true, 'Sending...');
+          try {
+            const { error } = await client.auth.resend({
+              type: 'signup',
+              email,
+              options: { emailRedirectTo: redirectUrl },
+            });
+            if (error) {
+              Utils.showAlert('authAlertContainer', 'error', error.message);
+              return;
+            }
+            Utils.showAlert('authAlertContainer', 'success', 'A new verification code has been sent to your email.');
+          } catch (err) {
+            Utils.showAlert('authAlertContainer', 'error', err.message || 'Could not resend code.');
+          } finally {
+            Utils.setButtonLoading(resendBtn, false);
+          }
+        });
+      }
+    }
+    return true;
+  }
+
   function initLoginForm() {
     const form = document.getElementById('loginForm');
     if (!form) return;
@@ -167,10 +245,13 @@
       Utils.setButtonLoading(submitBtn, true, 'Creating account...');
 
       try {
+        const emailValue = email.value.trim();
+        const redirectUrl = new URL('customer-login.html', window.location.href).href;
         const { data, error } = await client.auth.signUp({
-          email: email.value.trim(),
+          email: emailValue,
           password: password.value,
           options: {
+            emailRedirectTo: redirectUrl,
             data: {
               role: 'customer',
               full_name: fullName.value.trim(),
@@ -208,9 +289,9 @@
         Utils.showAlert(
           'authAlertContainer',
           'success',
-          'Account created! Check your email inbox (and Spam folder) to verify your account.'
+          'Account created! Enter the 6-digit code sent to your email below to open your portal.'
         );
-        form.reset();
+        activateOtpVerification(client, { form, email: emailValue, role: 'customer', redirectUrl });
       } catch (err) {
         Utils.showAlert('authAlertContainer', 'error', err.message || 'Registration failed.');
       } finally {
@@ -281,10 +362,13 @@
       Utils.setButtonLoading(submitBtn, true, 'Submitting application...');
 
       try {
+        const emailValue = bizEmail.value.trim();
+        const redirectUrl = new URL('business-login.html', window.location.href).href;
         const { data, error } = await client.auth.signUp({
-          email: bizEmail.value.trim(),
+          email: emailValue,
           password: password.value,
           options: {
+            emailRedirectTo: redirectUrl,
             data: {
               role: 'business',
               full_name: contactPerson.value.trim(),
@@ -326,9 +410,9 @@
         Utils.showAlert(
           'authAlertContainer',
           'success',
-          'Business registration submitted! Check your email inbox (and Spam folder) to verify your account.'
+          'Business registration submitted! Enter the 6-digit code sent to your email below to verify.'
         );
-        form.reset();
+        activateOtpVerification(client, { form, email: emailValue, role: 'business', redirectUrl });
       } catch (err) {
         Utils.showAlert('authAlertContainer', 'error', err.message || 'Business registration failed.');
       } finally {

@@ -172,6 +172,15 @@
           return;
         }
 
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          Utils.showAlert(
+            'authAlertContainer',
+            'error',
+            'An account with this email already exists. Please sign in on the Customer Login page instead.'
+          );
+          return;
+        }
+
         if (data && data.session) {
           Utils.showAlert(
             'authAlertContainer',
@@ -187,7 +196,7 @@
         Utils.showAlert(
           'authAlertContainer',
           'success',
-          'Account created! Check your email to verify your account.'
+          'Account created! Check your email inbox (and Spam folder) to verify your account.'
         );
         form.reset();
       } catch (err) {
@@ -281,6 +290,15 @@
           return;
         }
 
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          Utils.showAlert(
+            'authAlertContainer',
+            'error',
+            'An account with this email already exists. Please sign in on the Business Login page instead.'
+          );
+          return;
+        }
+
         if (data && data.session) {
           Utils.showAlert(
             'authAlertContainer',
@@ -296,7 +314,7 @@
         Utils.showAlert(
           'authAlertContainer',
           'success',
-          'Business registration submitted! Check your email to verify your account.'
+          'Business registration submitted! Check your email inbox (and Spam folder) to verify your account.'
         );
         form.reset();
       } catch (err) {

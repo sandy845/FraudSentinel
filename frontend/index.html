@@ -145,149 +145,107 @@
             </div>
           </div>
 
-          <!-- Right Column: HTML/CSS SaaS Dashboard Preview -->
+          <!-- Right Column: Sleek Dark-Glass Rule Engine Monitor -->
           <div class="col-lg-6">
-            <div class="fs-dashboard-preview" role="region" aria-label="Interactive SaaS Dashboard Preview using demonstration data">
+            <div class="fs-dashboard-preview fs-monitor-card" role="region" aria-label="FraudSentinel Rule Engine Overview">
               <!-- Top Window Chrome -->
               <div class="fs-dash-topbar">
                 <div class="d-flex align-items-center gap-2">
                   <span class="fs-dash-dot fs-dot-red" aria-hidden="true"></span>
                   <span class="fs-dash-dot fs-dot-amber" aria-hidden="true"></span>
                   <span class="fs-dash-dot fs-dot-green" aria-hidden="true"></span>
-                  <span class="fs-dash-title ms-2">FraudSentinel Monitor</span>
+                  <span class="fs-dash-title ms-2">FraudSentinel Rule Engine</span>
                 </div>
-                <span class="fs-demo-badge" title="Real-time rule-based monitoring preview">
+                <span class="fs-demo-badge">
                   <span class="fs-live-dot me-1" aria-hidden="true"></span>
-                  Live Protection Engine
+                  RLS Enforced
                 </span>
               </div>
 
-              <!-- Dashboard Body -->
-              <div class="fs-dash-body">
-                <!-- Top Row: Risk Monitoring + Security Alert -->
-                <div class="row g-3 mb-3">
-                  <!-- Risk Monitoring Card -->
+              <!-- Monitor Body -->
+              <div class="fs-monitor-body">
+                <!-- Top Row: Risk Scale + Active Rules -->
+                <div class="row g-2 mb-3">
                   <div class="col-sm-6">
-                    <div class="fs-dash-card h-100">
-                      <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="fs-dash-card-label">Risk Monitoring</span>
-                        <span class="fs-status-pill fs-pill-info">Active Rules</span>
+                    <div class="fs-monitor-tile h-100">
+                      <div class="fs-monitor-tile-head">
+                        <span>Risk Score Scale</span>
+                        <span class="fs-monitor-chip">0–100</span>
                       </div>
-                      <div class="d-flex align-items-baseline gap-2 mb-2">
-                        <span class="fs-dash-metric">Low</span>
-                        <span class="fs-dash-submetric">Sample Risk Index: 18/100</span>
+                      <div class="fs-risk-bar mt-2 mb-2" role="img" aria-label="Risk score thresholds: Approved 0 to 39, Pending 40 to 69, Flagged 70 to 100">
+                        <span class="fs-risk-seg fs-seg-low" style="width: 40%"></span>
+                        <span class="fs-risk-seg fs-seg-med" style="width: 30%"></span>
+                        <span class="fs-risk-seg fs-seg-high" style="width: 30%"></span>
                       </div>
-                      <!-- Risk Distribution Visualization -->
-                      <div class="fs-risk-dist-label d-flex justify-content-between mb-1">
-                        <span>Risk Distribution</span>
-                        <span>Sample Mix</span>
-                      </div>
-                      <div class="fs-risk-bar" role="img" aria-label="Sample risk distribution: 76% low risk, 16% medium risk, 8% high risk">
-                        <span class="fs-risk-seg fs-seg-low" style="width: 76%"></span>
-                        <span class="fs-risk-seg fs-seg-med" style="width: 16%"></span>
-                        <span class="fs-risk-seg fs-seg-high" style="width: 8%"></span>
-                      </div>
-                      <div class="fs-risk-legend d-flex justify-content-between mt-2">
-                        <span><i class="fs-legend-dot fs-seg-low"></i>Low 76%</span>
-                        <span><i class="fs-legend-dot fs-seg-med"></i>Med 16%</span>
-                        <span><i class="fs-legend-dot fs-seg-high"></i>High 8%</span>
+                      <div class="fs-monitor-legend">
+                        <span><i class="fs-legend-dot fs-seg-low"></i>0–39 Low</span>
+                        <span><i class="fs-legend-dot fs-seg-med"></i>40–69 Med</span>
+                        <span><i class="fs-legend-dot fs-seg-high"></i>70+ High</span>
                       </div>
                     </div>
                   </div>
-
-                  <!-- Security Alert Card -->
                   <div class="col-sm-6">
-                    <div class="fs-dash-card fs-dash-alert-card h-100">
-                      <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="fs-dash-card-label">Security Alert</span>
-                        <span class="fs-status-pill fs-pill-danger">
-                          <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>Flagged
-                        </span>
+                    <div class="fs-monitor-tile h-100">
+                      <div class="fs-monitor-tile-head">
+                        <span>Active Rule Checks</span>
+                        <span class="fs-monitor-chip fs-chip-teal">5 Rules</span>
                       </div>
-                      <p class="fs-alert-title mb-1">Unusual Velocity Pattern</p>
-                      <p class="fs-alert-meta mb-2">TXN-8492 &middot; Sample Amount: $2,450.00</p>
-                      <div class="fs-alert-footer d-flex align-items-center justify-content-between pt-2">
-                        <span class="fs-alert-rule">Rule: Cross-border check</span>
-                        <span class="fs-alert-action">Held for Review</span>
+                      <div class="fs-rule-tags mt-2">
+                        <span>Amount &gt;$2k</span>
+                        <span>Velocity</span>
+                        <span>New Device</span>
+                        <span>3+ Failures</span>
+                        <span>Geo Check</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <!-- Middle Row: Small Analytics Chart -->
-                <div class="fs-dash-card mb-3">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fs-dash-card-label">Sample Activity Overview</span>
-                    <span class="fs-dash-submetric">7-Day Illustration</span>
+                <!-- Middle Row: Server-Side Pipeline -->
+                <div class="fs-monitor-pipeline mb-3" aria-label="Server-side fraud evaluation workflow">
+                  <div class="fs-pipe-step">
+                    <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+                    <span>Payment</span>
                   </div>
-                  <div class="fs-mini-chart" role="img" aria-label="Illustrative 7-day transaction monitoring bar chart">
-                    <div class="fs-chart-col">
-                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 52%"></div></div>
-                      <span>Mon</span>
-                    </div>
-                    <div class="fs-chart-col">
-                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 68%"></div></div>
-                      <span>Tue</span>
-                    </div>
-                    <div class="fs-chart-col">
-                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 45%"></div></div>
-                      <span>Wed</span>
-                    </div>
-                    <div class="fs-chart-col">
-                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar fs-bar-warn" style="height: 84%"></div></div>
-                      <span>Thu</span>
-                    </div>
-                    <div class="fs-chart-col">
-                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 60%"></div></div>
-                      <span>Fri</span>
-                    </div>
-                    <div class="fs-chart-col">
-                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar" style="height: 42%"></div></div>
-                      <span>Sat</span>
-                    </div>
-                    <div class="fs-chart-col">
-                      <div class="fs-chart-bar-wrap"><div class="fs-chart-bar fs-bar-accent" style="height: 72%"></div></div>
-                      <span>Sun</span>
-                    </div>
+                  <i class="bi bi-arrow-right fs-pipe-arrow" aria-hidden="true"></i>
+                  <div class="fs-pipe-step">
+                    <i class="bi bi-cpu" aria-hidden="true"></i>
+                    <span>Rule Engine</span>
+                  </div>
+                  <i class="bi bi-arrow-right fs-pipe-arrow" aria-hidden="true"></i>
+                  <div class="fs-pipe-step is-highlight">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <span>Score &amp; Alert</span>
                   </div>
                 </div>
 
-                <!-- Bottom Row: Transaction Activity Card -->
-                <div class="fs-dash-card">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fs-dash-card-label">Recent Transaction Activity</span>
-                    <span class="fs-dash-submetric">Sample Feed</span>
+                <!-- Bottom Row: Valid Evaluation Examples -->
+                <div class="fs-monitor-tile">
+                  <div class="fs-monitor-tile-head mb-2">
+                    <span>Evaluation Outcomes</span>
+                    <span class="fs-monitor-sub">Server-Side Logic</span>
                   </div>
-                  <div class="fs-txn-list">
-                    <div class="fs-txn-row">
-                      <div class="fs-txn-info">
-                        <span class="fs-txn-id">TXN-8494</span>
-                        <span class="fs-txn-desc">Digital Wallet Transfer</span>
+                  <div class="fs-monitor-list">
+                    <div class="fs-monitor-row">
+                      <div class="fs-monitor-row-left">
+                        <span class="fs-monitor-title">Trusted Desktop &middot; $148.00</span>
+                        <span class="fs-monitor-meta">Base check passed &middot; Score 10/100</span>
                       </div>
-                      <div class="fs-txn-right">
-                        <span class="fs-txn-amount">$148.00</span>
-                        <span class="fs-status-pill fs-pill-success">Approved</span>
-                      </div>
+                      <span class="fs-status-pill fs-pill-success">Approved</span>
                     </div>
-                    <div class="fs-txn-row">
-                      <div class="fs-txn-info">
-                        <span class="fs-txn-id">TXN-8493</span>
-                        <span class="fs-txn-desc">Card-Not-Present Checkout</span>
+                    <div class="fs-monitor-row">
+                      <div class="fs-monitor-row-left">
+                        <span class="fs-monitor-title">Unrecognized Device &middot; $620.00</span>
+                        <span class="fs-monitor-meta">RULE-03 triggered &middot; Score 40/100</span>
                       </div>
-                      <div class="fs-txn-right">
-                        <span class="fs-txn-amount">$620.00</span>
-                        <span class="fs-status-pill fs-pill-warning">Review</span>
-                      </div>
+                      <span class="fs-status-pill fs-pill-warning">Pending</span>
                     </div>
-                    <div class="fs-txn-row">
-                      <div class="fs-txn-info">
-                        <span class="fs-txn-id">TXN-8492</span>
-                        <span class="fs-txn-desc">High-Value Wire Simulation</span>
+                    <div class="fs-monitor-row">
+                      <div class="fs-monitor-row-left">
+                        <span class="fs-monitor-title">New Device &middot; $2,450.00</span>
+                        <span class="fs-monitor-meta">RULE-01 + RULE-03 &middot; Score 95/100</span>
                       </div>
-                      <div class="fs-txn-right">
-                        <span class="fs-txn-amount">$2,450.00</span>
-                        <span class="fs-status-pill fs-pill-danger">Flagged</span>
-                      </div>
+                      <span class="fs-status-pill fs-pill-danger">Flagged</span>
                     </div>
                   </div>
                 </div>

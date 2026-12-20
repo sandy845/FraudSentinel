@@ -174,6 +174,118 @@
   }
 
   /**
+   * Animated fraud-detection network canvas behind the hero section.
+   * Renders moving transaction nodes, connection lines, and verification pulses.
+   */
+  function initHeroNetworkCanvas() {
+    const canvas = document.getElementById('heroNetworkCanvas');
+    if (!canvas || !canvas.getContext) return;
+
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let nodes = [];
+    let packets = [];
+    let rafId = null;
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(300, rect.width);
+      height = Math.max(300, rect.height);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const nodeCount = Math.max(18, Math.min(36, Math.floor((width * height) / 28000)));
+      nodes = Array.from({ length: nodeCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: 1.8 + Math.random() * 2,
+        isTeal: Math.random() > 0.35,
+      }));
+      packets = [];
+    }
+
+    function step() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const n of nodes) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > width) n.vx *= -1;
+        if (n.y < 0 || n.y > height) n.vy *= -1;
+      }
+
+      const maxDist = 155;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i];
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < maxDist) {
+            const alpha = (1 - dist / maxDist) * 0.24;
+            ctx.strokeStyle = `rgba(32, 180, 134, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+
+            if (packets.length < 14 && Math.random() < 0.0022) {
+              packets.push({ a, b, t: 0, speed: 0.012 + Math.random() * 0.012, alert: Math.random() < 0.18 });
+            }
+          }
+        }
+      }
+
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const p = packets[i];
+        p.t += p.speed;
+        if (p.t >= 1) {
+          packets.splice(i, 1);
+          continue;
+        }
+        const x = p.a.x + (p.b.x - p.a.x) * p.t;
+        const y = p.a.y + (p.b.y - p.a.y) * p.t;
+        ctx.fillStyle = p.alert ? 'rgba(245, 158, 11, 0.95)' : 'rgba(94, 234, 212, 0.95)';
+        ctx.beginPath();
+        ctx.arc(x, y, p.alert ? 3.2 : 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const n of nodes) {
+        ctx.fillStyle = n.isTeal ? 'rgba(45, 212, 191, 0.72)' : 'rgba(148, 163, 184, 0.55)';
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    resize();
+    step();
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && !rafId) {
+        step();
+      }
+    });
+  }
+
+  /**
    * Set current year in footer copyright notice.
    */
   function initFooterYear() {
@@ -190,6 +302,7 @@
     initFeatureCards();
     initPlaceholderModal();
     initScrollReveal();
+    initHeroNetworkCanvas();
     initFooterYear();
   });
 })();

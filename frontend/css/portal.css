@@ -19,7 +19,7 @@
    ========================================================================== */
 .fs-sidebar {
   width: 264px;
-  background: linear-gradient(180deg, var(--fs-primary-navy) 0%, var(--fs-secondary-navy) 100%);
+  background: linear-gradient(180deg, #0D192B 0%, var(--fs-primary-navy) 55%, var(--fs-secondary-navy) 100%);
   color: #FFFFFF;
   display: flex;
   flex-direction: column;
@@ -29,7 +29,8 @@
   bottom: 0;
   left: 0;
   z-index: 1040;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(32, 180, 134, 0.16);
+  box-shadow: 4px 0 24px rgba(11, 21, 38, 0.18);
   transition: transform var(--fs-transition), width var(--fs-transition);
 }
 
@@ -79,13 +80,14 @@
 }
 
 .fs-sidebar-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.625rem 0.875rem;
+  padding: 0.65rem 0.9rem;
   border: 1px solid transparent;
-  border-radius: var(--fs-radius-sm);
+  border-radius: 10px;
   background: transparent;
   color: rgba(255, 255, 255, 0.78);
   font-size: 0.9rem;
@@ -93,7 +95,20 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--fs-transition), color var(--fs-transition), border-color var(--fs-transition);
+  transition: background-color var(--fs-transition), color var(--fs-transition), border-color var(--fs-transition), transform 0.2s ease;
+}
+
+.fs-sidebar-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 999px;
+  background-color: var(--fs-accent-teal);
+  transform: scaleY(0);
+  transition: transform 0.22s ease;
 }
 
 .fs-sidebar-link i {
@@ -101,19 +116,26 @@
   width: 20px;
   text-align: center;
   flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .fs-sidebar-link:hover,
 .fs-sidebar-link:focus-visible {
   background-color: rgba(255, 255, 255, 0.08);
   color: #FFFFFF;
+  transform: translateX(3px);
 }
 
 .fs-sidebar-link.active {
-  background-color: rgba(32, 180, 134, 0.16);
+  background: linear-gradient(90deg, rgba(32, 180, 134, 0.22) 0%, rgba(32, 180, 134, 0.08) 100%);
   border-color: rgba(32, 180, 134, 0.35);
   color: #FFFFFF;
   font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+.fs-sidebar-link.active::before {
+  transform: scaleY(1);
 }
 
 .fs-sidebar-link.active i {
@@ -152,10 +174,11 @@
   position: sticky;
   top: 0;
   z-index: 1020;
-  background-color: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--fs-border);
-  padding: 0.75rem 1.5rem;
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 2px 12px rgba(16, 29, 50, 0.04);
+  padding: 0.8rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -278,9 +301,25 @@
 /* ==========================================================================
    Portal Content & Reusable Cards
    ========================================================================== */
+@keyframes fsViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fs-portal-view:not(.d-none) {
+  animation: fsViewEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .fs-portal-content {
-  padding: 1.5rem;
+  padding: 1.65rem;
   flex: 1;
+  background: radial-gradient(circle at top right, rgba(32, 180, 134, 0.04) 0%, transparent 45%), var(--fs-main-bg);
 }
 
 .fs-page-header {
@@ -307,19 +346,38 @@
 }
 
 .fs-stat-card {
+  position: relative;
   background-color: var(--fs-card-bg);
   border: 1px solid var(--fs-border);
-  border-radius: var(--fs-radius-md);
+  border-radius: 12px;
   padding: 1.25rem;
-  box-shadow: var(--fs-shadow-sm);
+  box-shadow: 0 4px 14px rgba(16, 29, 50, 0.05);
   height: 100%;
-  transition: transform var(--fs-transition), border-color var(--fs-transition), box-shadow var(--fs-transition);
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.fs-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--fs-primary-blue) 0%, var(--fs-accent-teal) 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fs-stat-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(23, 107, 135, 0.35);
-  box-shadow: var(--fs-shadow-md);
+  transform: translateY(-4px);
+  border-color: rgba(32, 180, 134, 0.4);
+  box-shadow: 0 12px 28px rgba(16, 29, 50, 0.1);
+}
+
+.fs-stat-card:hover::before {
+  transform: scaleX(1);
 }
 
 .fs-stat-label {
@@ -340,26 +398,38 @@
 .fs-stat-icon {
   width: 40px;
   height: 40px;
-  border-radius: var(--fs-radius-sm);
-  border: 1.5px solid rgba(23, 107, 135, 0.35);
+  border-radius: 10px;
+  background-color: rgba(23, 107, 135, 0.08);
+  border: 1px solid rgba(23, 107, 135, 0.2);
   color: var(--fs-primary-blue);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 1.125rem;
+  transition: transform 0.22s ease;
 }
 
-.fs-stat-icon.is-success { border-color: rgba(22, 163, 74, 0.4); color: var(--fs-success); }
-.fs-stat-icon.is-warning { border-color: rgba(217, 119, 6, 0.4); color: var(--fs-warning); }
-.fs-stat-icon.is-danger { border-color: rgba(220, 38, 38, 0.4); color: var(--fs-danger); }
-.fs-stat-icon.is-teal { border-color: rgba(32, 180, 134, 0.45); color: var(--fs-accent-teal); }
+.fs-stat-card:hover .fs-stat-icon {
+  transform: scale(1.08);
+}
+
+.fs-stat-icon.is-success { background-color: rgba(22, 163, 74, 0.09); border-color: rgba(22, 163, 74, 0.25); color: var(--fs-success); }
+.fs-stat-icon.is-warning { background-color: rgba(217, 119, 6, 0.09); border-color: rgba(217, 119, 6, 0.25); color: var(--fs-warning); }
+.fs-stat-icon.is-danger { background-color: rgba(220, 38, 38, 0.09); border-color: rgba(220, 38, 38, 0.25); color: var(--fs-danger); }
+.fs-stat-icon.is-teal { background-color: rgba(32, 180, 134, 0.1); border-color: rgba(32, 180, 134, 0.3); color: var(--fs-accent-teal); }
 
 .fs-panel-card {
   background-color: var(--fs-card-bg);
   border: 1px solid var(--fs-border);
-  border-radius: var(--fs-radius-md);
-  box-shadow: var(--fs-shadow-sm);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(16, 29, 50, 0.05);
   overflow: hidden;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.fs-panel-card:hover {
+  border-color: rgba(23, 107, 135, 0.28);
+  box-shadow: 0 10px 26px rgba(16, 29, 50, 0.08);
 }
 
 .fs-panel-header {

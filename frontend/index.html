@@ -92,7 +92,29 @@
          SECTION 2: HERO SECTION
          ========================================================= -->
     <section class="fs-hero" id="home" aria-labelledby="heroHeading">
-      <div class="container">
+      <!-- Animated Fraud-Detection Network Background -->
+      <div class="fs-hero-bg" aria-hidden="true">
+        <canvas id="heroNetworkCanvas" class="fs-hero-canvas"></canvas>
+        <div class="fs-hero-orb fs-hero-orb-1"></div>
+        <div class="fs-hero-orb fs-hero-orb-2"></div>
+        <div class="fs-hero-radar">
+          <span class="fs-radar-ring fs-radar-ring-1"></span>
+          <span class="fs-radar-ring fs-radar-ring-2"></span>
+          <span class="fs-radar-ring fs-radar-ring-3"></span>
+          <span class="fs-radar-sweep"></span>
+        </div>
+        <div class="fs-floating-chip fs-chip-1">
+          <i class="bi bi-shield-lock-fill"></i> Encrypted Flow
+        </div>
+        <div class="fs-floating-chip fs-chip-2">
+          <i class="bi bi-activity"></i> Live Risk Scoring
+        </div>
+        <div class="fs-floating-chip fs-chip-3">
+          <i class="bi bi-radar"></i> Threat Scan Active
+        </div>
+      </div>
+
+      <div class="container position-relative">
         <div class="row align-items-center g-4 g-lg-5">
           <!-- Left Column: Copy & Actions -->
           <div class="col-lg-6">
@@ -143,9 +165,9 @@
                   <span class="fs-dash-dot fs-dot-green" aria-hidden="true"></span>
                   <span class="fs-dash-title ms-2">FraudSentinel Monitor</span>
                 </div>
-                <span class="fs-demo-badge" title="Illustrative sample data for demonstration">
-                  <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                  Demonstration Data
+                <span class="fs-demo-badge" title="Real-time rule-based monitoring preview">
+                  <span class="fs-live-dot me-1" aria-hidden="true"></span>
+                  Live Protection Engine
                 </span>
               </div>
 

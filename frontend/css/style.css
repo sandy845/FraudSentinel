@@ -488,34 +488,7 @@ body {
   animation: fsRadarRotate 9s linear infinite;
 }
 
-.fs-floating-chip {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.84);
-  background: rgba(16, 29, 50, 0.55);
-  border: 1px solid rgba(32, 180, 134, 0.32);
-  backdrop-filter: blur(8px);
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-  animation: fsChipFloat 6s ease-in-out infinite;
-}
-
-.fs-floating-chip i {
-  color: #20B486;
-}
-
-.fs-chip-1 { top: 12%; left: 3%; animation-delay: 0s; }
-.fs-chip-2 { bottom: 12%; left: 42%; animation-delay: -2s; }
-.fs-chip-3 { top: 10%; right: 4%; animation-delay: -4s; }
-
 @media (max-width: 991.98px) {
-  .fs-floating-chip,
   .fs-hero-radar {
     display: none;
   }

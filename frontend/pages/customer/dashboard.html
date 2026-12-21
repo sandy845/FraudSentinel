@@ -83,11 +83,6 @@
         </div>
 
         <div class="fs-topbar-right">
-          <span class="fs-demo-pill">
-            <i class="bi bi-info-circle" aria-hidden="true"></i>
-            Demonstration Data
-          </span>
-
           <!-- Notification Dropdown -->
           <div class="dropdown">
             <button type="button" class="fs-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
@@ -108,14 +103,21 @@
             <button type="button" class="fs-profile-btn" data-bs-toggle="dropdown" aria-expanded="false">
               <span class="fs-avatar" id="customerAvatar">--</span>
               <span class="d-none d-sm-inline" id="customerHeaderName">Account</span>
-              <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+              <i class="bi bi-chevron-down fs-profile-chevron" aria-hidden="true"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-              <li><button type="button" class="dropdown-item small" data-quick-nav="profile">Profile</button></li>
-              <li><button type="button" class="dropdown-item small" data-quick-nav="security">Security Settings</button></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item small" href="../../index.html">Public Landing Page</a></li>
-              <li><button type="button" class="dropdown-item small text-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button></li>
+            <ul class="dropdown-menu dropdown-menu-end fs-profile-menu">
+              <li class="fs-profile-menu-header">
+                <div class="fs-profile-menu-name">Customer Account</div>
+                <div class="fs-profile-menu-meta">
+                  <span class="fs-role-chip">Customer</span>
+                  <span class="fs-profile-menu-email">customer@fraudsentinel.app</span>
+                </div>
+              </li>
+              <li><button type="button" class="dropdown-item fs-profile-menu-item" data-quick-nav="profile"><i class="bi bi-person" aria-hidden="true"></i>Profile</button></li>
+              <li><button type="button" class="dropdown-item fs-profile-menu-item" data-quick-nav="security"><i class="bi bi-shield-lock" aria-hidden="true"></i>Security Settings</button></li>
+              <li><hr class="dropdown-divider fs-profile-divider"></li>
+              <li><a class="dropdown-item fs-profile-menu-item" href="../../index.html"><i class="bi bi-globe2" aria-hidden="true"></i>Public Landing Page</a></li>
+              <li><button type="button" class="dropdown-item fs-profile-menu-item is-danger" data-bs-toggle="modal" data-bs-target="#logoutModal"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Logout</button></li>
             </ul>
           </div>
         </div>

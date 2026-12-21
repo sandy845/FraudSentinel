@@ -216,17 +216,23 @@ window.FraudSentinelPortal = (function () {
       return { mode: 'redirecting', client, user: session.user, profile };
     }
 
-    if (pill) {
-      pill.innerHTML = '<i class="bi bi-cloud-check" aria-hidden="true"></i> Supabase Connected';
-    }
-
-    if (profile && profile.full_name) {
+    if (profile && (profile.full_name || profile.email)) {
+      const displayName = (profile.full_name || profile.email).trim();
       const nameEl = document.querySelector('.fs-profile-btn .d-none.d-sm-inline');
       const avatarEl = document.querySelector('.fs-profile-btn .fs-avatar');
-      if (nameEl) nameEl.textContent = profile.full_name;
+      const menuNameEl = document.querySelector('.fs-profile-menu-name');
+      const menuEmailEl = document.querySelector('.fs-profile-menu-email');
+      const menuRoleEl = document.querySelector('.fs-role-chip');
+
+      if (nameEl) nameEl.textContent = displayName;
+      if (menuNameEl) menuNameEl.textContent = displayName;
+      if (menuEmailEl && profile.email) menuEmailEl.textContent = profile.email;
+      if (menuRoleEl && profile.role) {
+        menuRoleEl.textContent = profile.role.charAt(0).toUpperCase() + profile.role.slice(1);
+      }
       if (avatarEl) {
-        const initials = profile.full_name
-          .split(' ')
+        const initials = displayName
+          .split(/\s+/)
           .filter(Boolean)
           .slice(0, 2)
           .map((p) => p[0].toUpperCase())

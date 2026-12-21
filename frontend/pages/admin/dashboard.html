@@ -93,23 +93,26 @@
         </div>
 
         <div class="fs-topbar-right">
-          <span class="fs-demo-pill">
-            <i class="bi bi-info-circle" aria-hidden="true"></i>
-            Demonstration Data
-          </span>
           <div class="dropdown">
             <button type="button" class="fs-profile-btn" data-bs-toggle="dropdown" aria-expanded="false">
               <span class="fs-avatar">AD</span>
               <span class="d-none d-sm-inline">Platform Admin</span>
-              <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+              <i class="bi bi-chevron-down fs-profile-chevron" aria-hidden="true"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-              <li><button type="button" class="dropdown-item small" data-quick-nav="rules">Risk Rules</button></li>
-              <li><button type="button" class="dropdown-item small" data-quick-nav="audit">Audit Logs</button></li>
-              <li><button type="button" class="dropdown-item small" data-quick-nav="settings">System Settings</button></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item small" href="../../index.html">Public Landing Page</a></li>
-              <li><button type="button" class="dropdown-item small text-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</button></li>
+            <ul class="dropdown-menu dropdown-menu-end fs-profile-menu">
+              <li class="fs-profile-menu-header">
+                <div class="fs-profile-menu-name">Platform Admin</div>
+                <div class="fs-profile-menu-meta">
+                  <span class="fs-role-chip">Admin</span>
+                  <span class="fs-profile-menu-email">admin@fraudsentinel.app</span>
+                </div>
+              </li>
+              <li><button type="button" class="dropdown-item fs-profile-menu-item" data-quick-nav="rules"><i class="bi bi-sliders2" aria-hidden="true"></i>Risk Rules</button></li>
+              <li><button type="button" class="dropdown-item fs-profile-menu-item" data-quick-nav="audit"><i class="bi bi-journal-text" aria-hidden="true"></i>Audit Logs</button></li>
+              <li><button type="button" class="dropdown-item fs-profile-menu-item" data-quick-nav="settings"><i class="bi bi-gear" aria-hidden="true"></i>System Settings</button></li>
+              <li><hr class="dropdown-divider fs-profile-divider"></li>
+              <li><a class="dropdown-item fs-profile-menu-item" href="../../index.html"><i class="bi bi-globe2" aria-hidden="true"></i>Public Landing Page</a></li>
+              <li><button type="button" class="dropdown-item fs-profile-menu-item is-danger" data-bs-toggle="modal" data-bs-target="#logoutModal"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Logout</button></li>
             </ul>
           </div>
         </div>

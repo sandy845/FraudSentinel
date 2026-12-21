@@ -552,25 +552,12 @@
         populateReportTxnSelect();
         e.target.reset();
 
-        if (evaluatedTxn && resultBox) {
-          const rules = Array.isArray(evaluatedTxn.triggered_rules) ? evaluatedTxn.triggered_rules : [];
-          const rulesText = rules.length
-            ? rules.map((r) => `${r.id}: ${r.name}`).join(', ')
-            : 'None (Passed baseline checks)';
-          const ts = (evaluatedTxn.evaluated_at || evaluatedTxn.created_at || new Date().toISOString())
-            .slice(0, 19)
-            .replace('T', ' ');
-          resultBox.innerHTML = `
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <strong class="small">Backend Evaluation Result &middot; ${UI.escapeHtml(evaluatedTxn.id)}</strong>
-              <span>${UI.badgeHtml(evaluatedTxn.status)} ${UI.badgeHtml(evaluatedTxn.risk_level)}</span>
-            </div>
-            <div class="small mb-1"><strong>Risk Score:</strong> ${Number(evaluatedTxn.risk_score || 0)}/100</div>
-            <div class="small mb-1"><strong>Triggered Rules:</strong> ${UI.escapeHtml(rulesText)}</div>
-            <div class="small mb-1"><strong>Explanation:</strong> ${UI.escapeHtml(evaluatedTxn.risk_explanation || 'Evaluated by rule engine.')}</div>
-            <div class="small text-secondary"><strong>Evaluated At:</strong> ${UI.escapeHtml(ts)} UTC</div>
-          `;
-          resultBox.classList.remove('d-none');
+        if (evaluatedTxn) {
+          if (resultBox) {
+            resultBox.innerHTML = '';
+            resultBox.classList.add('d-none');
+          }
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('newTxnModal')).hide();
           UI.showToast(`Evaluated ${evaluatedTxn.id}: ${evaluatedTxn.status} (${evaluatedTxn.risk_score}/100)`);
         }
       } finally {

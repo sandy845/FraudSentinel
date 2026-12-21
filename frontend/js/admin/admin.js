@@ -19,6 +19,7 @@
     transactions: [],
     alerts: [],
     investigations: [],
+    complaints: [],
     rules: [],
     auditLogs: [],
     txnSearch: '',
@@ -37,12 +38,13 @@
       return;
     }
 
-    const [profRes, bizRes, txnRes, alertRes, invRes, ruleRes, auditRes] = await Promise.all([
+    const [profRes, bizRes, txnRes, alertRes, invRes, cmpRes, ruleRes, auditRes] = await Promise.all([
       state.client.from('profiles').select('*').eq('role', 'customer').order('created_at', { ascending: false }),
       state.client.from('businesses').select('*').order('created_at', { ascending: false }),
       state.client.from('transactions').select('*').order('created_at', { ascending: false }),
       state.client.from('fraud_alerts').select('*').order('created_at', { ascending: false }),
       state.client.from('investigations').select('*').order('created_at', { ascending: false }),
+      state.client.from('complaints').select('*').order('created_at', { ascending: false }),
       state.client.from('risk_rules').select('*').order('id'),
       state.client.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(50),
     ]);
@@ -89,8 +91,21 @@
       txnRef: i.transaction_id || 'N/A',
       investigator: i.assigned_investigator,
       severity: i.severity,
+      riskScore: i.risk_score || 0,
+      triggeredRules: Array.isArray(i.triggered_rules) ? i.triggered_rules : [],
+      notes: Array.isArray(i.notes) ? i.notes : [],
       status: i.status,
       decisionHistory: i.decision_history,
+    }));
+
+    state.complaints = (cmpRes.data || []).map((c) => ({
+      id: c.id,
+      txnRef: c.transaction_id,
+      category: c.category,
+      description: c.description,
+      status: c.status,
+      resolutionNotes: c.resolution_notes || 'Pending review by fraud operations.',
+      createdAt: (c.created_at || '').slice(0, 10),
     }));
 
     state.rules = (ruleRes.data || []).map((r) => ({
@@ -98,6 +113,8 @@
       name: r.name,
       description: r.description,
       threshold: r.threshold_label,
+      thresholdAmount: r.threshold_amount,
+      weight: r.weight ?? 25,
       severity: r.severity,
       enabled: Boolean(r.enabled),
     }));
@@ -122,6 +139,10 @@
     document.getElementById('admStatFlagged').textContent = state.transactions.filter((t) => t.status === 'Flagged').length;
     document.getElementById('admStatOpenInv').textContent = state.investigations.filter((i) => i.status !== 'Closed').length;
     document.getElementById('admStatApprovals').textContent = state.businesses.filter((b) => b.status === 'Pending').length;
+    const cmpStatEl = document.getElementById('admStatComplaints');
+    if (cmpStatEl) {
+      cmpStatEl.textContent = state.complaints.filter((c) => c.status === 'Under Review').length;
+    }
 
     const admChartItems =
       state.mode === 'supabase'
@@ -266,10 +287,30 @@
           <td>${UI.badgeHtml(inv.severity)}</td>
           <td>${UI.badgeHtml(inv.status)}</td>
           <td class="small text-secondary">${UI.escapeHtml(inv.decisionHistory)}</td>
+          <td><button type="button" class="btn btn-sm fs-btn-outline" data-adm-inv="${UI.escapeHtml(inv.id)}">Manage</button></td>
         </tr>
       `
       )
-      .join('');
+      .join('') || '<tr><td colspan="8" class="text-center text-secondary py-3">No investigations found.</td></tr>';
+  }
+
+  function renderComplaints() {
+    const tbody = document.getElementById('admComplaintsTbody');
+    if (!tbody) return;
+    tbody.innerHTML = state.complaints
+      .map(
+        (c) => `
+        <tr>
+          <td class="fw-semibold">${UI.escapeHtml(c.id)}</td>
+          <td>${UI.escapeHtml(c.txnRef)}</td>
+          <td>${UI.escapeHtml(c.category)}</td>
+          <td>${UI.badgeHtml(c.status)}</td>
+          <td class="small text-secondary">${UI.escapeHtml(c.resolutionNotes)}</td>
+          <td><button type="button" class="btn btn-sm fs-btn-outline" data-adm-cmp="${UI.escapeHtml(c.id)}">Review</button></td>
+        </tr>
+      `
+      )
+      .join('') || '<tr><td colspan="6" class="text-center text-secondary py-3">No customer complaints submitted.</td></tr>';
   }
 
   function renderRules() {
@@ -277,14 +318,29 @@
       .map(
         (r) => `
         <tr>
-          <td class="fw-semibold">${UI.escapeHtml(r.name)}</td>
+          <td>
+            <div class="fw-semibold">${UI.escapeHtml(r.id)} &middot; ${UI.escapeHtml(r.name)}</div>
+          </td>
           <td class="small text-secondary">${UI.escapeHtml(r.description)}</td>
-          <td><code>${UI.escapeHtml(r.threshold)}</code></td>
+          <td>
+            <input type="text" class="form-control form-control-sm fs-form-control" data-rule-threshold-label="${UI.escapeHtml(r.id)}" value="${UI.escapeHtml(r.threshold)}" style="min-width: 130px;">
+            ${
+              r.thresholdAmount !== null && r.thresholdAmount !== undefined
+                ? `<input type="number" step="0.01" class="form-control form-control-sm fs-form-control mt-1" data-rule-threshold-amt="${UI.escapeHtml(r.id)}" value="${Number(r.thresholdAmount)}" style="min-width: 130px;">`
+                : ''
+            }
+          </td>
+          <td>
+            <input type="number" min="0" max="100" class="form-control form-control-sm fs-form-control" data-rule-weight="${UI.escapeHtml(r.id)}" value="${Number(r.weight ?? 25)}" style="width: 78px;">
+          </td>
           <td>${UI.badgeHtml(r.severity)}</td>
           <td>
             <div class="form-check form-switch mb-0">
               <input class="form-check-input" type="checkbox" data-rule-toggle="${UI.escapeHtml(r.id)}" ${r.enabled ? 'checked' : ''} aria-label="Toggle ${UI.escapeHtml(r.name)}">
             </div>
+          </td>
+          <td>
+            <button type="button" class="btn btn-sm fs-btn-outline" data-rule-save="${UI.escapeHtml(r.id)}">Save</button>
           </td>
         </tr>
       `
@@ -331,6 +387,7 @@
     renderBusinessesAndApprovals();
     renderTransactions();
     renderAlertsAndInvestigations();
+    renderComplaints();
     renderRules();
     renderAuditLogs();
 
@@ -394,7 +451,151 @@
           UI.showToast(`Business ${biz.name} marked ${biz.status}.`);
         }
       }
+
+      const invBtn = e.target.closest('[data-adm-inv]');
+      if (invBtn) {
+        const inv = state.investigations.find((i) => i.id === invBtn.dataset.admInv);
+        if (inv) openAdminInvModal(inv);
+      }
+
+      const cmpBtn = e.target.closest('[data-adm-cmp]');
+      if (cmpBtn) {
+        const cmp = state.complaints.find((c) => c.id === cmpBtn.dataset.admCmp);
+        if (cmp) openAdminComplaintModal(cmp);
+      }
+
+      const ruleSaveBtn = e.target.closest('[data-rule-save]');
+      if (ruleSaveBtn && state.mode === 'supabase') {
+        const ruleId = ruleSaveBtn.dataset.ruleSave;
+        const rule = state.rules.find((r) => r.id === ruleId);
+        if (!rule) return;
+        const labelInput = document.querySelector(`[data-rule-threshold-label="${ruleId}"]`);
+        const amtInput = document.querySelector(`[data-rule-threshold-amt="${ruleId}"]`);
+        const weightInput = document.querySelector(`[data-rule-weight="${ruleId}"]`);
+        const toggleInput = document.querySelector(`[data-rule-toggle="${ruleId}"]`);
+
+        const { error } = await state.client.rpc('admin_update_risk_rule', {
+          p_rule_id: ruleId,
+          p_enabled: toggleInput ? toggleInput.checked : rule.enabled,
+          p_threshold_amount: amtInput && amtInput.value !== '' ? Number(amtInput.value) : null,
+          p_threshold_label: labelInput ? labelInput.value.trim() : rule.threshold,
+          p_weight: weightInput ? Number(weightInput.value) : rule.weight,
+        });
+        if (error) {
+          UI.showToast(`Rule update failed: ${error.message}`);
+          return;
+        }
+        await loadAdminData();
+        renderRules();
+        renderAuditLogs();
+        renderOverview();
+        UI.showToast(`Saved ${ruleId} configuration.`);
+      }
     });
+
+    function openAdminInvModal(inv) {
+      const body = document.getElementById('admInvModalBody');
+      if (!body) return;
+      const rulesHtml = (inv.triggeredRules || []).length
+        ? inv.triggeredRules.map((r) => `<li><strong>${UI.escapeHtml(r.id)} (${UI.escapeHtml(r.name)})</strong> — ${UI.escapeHtml(r.reason || '')}</li>`).join('')
+        : `<li>Severity: ${UI.escapeHtml(inv.severity)}</li>`;
+
+      body.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div><strong>${UI.escapeHtml(inv.id)}</strong> &middot; Txn ${UI.escapeHtml(inv.txnRef)} ${inv.riskScore ? `(Score: ${inv.riskScore}/100)` : ''}</div>
+          ${UI.badgeHtml(inv.status)}
+        </div>
+        <div class="mb-3">
+          <div class="small fw-semibold text-secondary mb-1">Triggered Rules</div>
+          <ul class="small mb-0">${rulesHtml}</ul>
+        </div>
+        <div class="mb-3">
+          <div class="small fw-semibold text-secondary mb-1">Analyst Notes</div>
+          <ul class="small mb-2">${(inv.notes || []).map((n) => `<li>${UI.escapeHtml(n)}</li>`).join('') || '<li>No notes yet.</li>'}</ul>
+          <input type="text" class="form-control fs-form-control" id="admInvNoteInput" placeholder="Optional analyst decision note...">
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary" data-adm-inv-action="Under Investigation">Mark Under Investigation</button>
+          <button type="button" class="btn btn-sm btn-success" data-adm-inv-action="Clear Transaction">Clear Transaction</button>
+          <button type="button" class="btn btn-sm btn-danger" data-adm-inv-action="Confirm Suspicious Activity">Confirm Suspicious Activity</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-adm-inv-action="Close Investigation">Close Investigation</button>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-adm-inv-action]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const action = btn.dataset.admInvAction;
+          const note = document.getElementById('admInvNoteInput')?.value.trim() || null;
+          if (state.mode === 'supabase') {
+            const { error } = await state.client.rpc('resolve_investigation', {
+              p_investigation_id: inv.id,
+              p_action: action,
+              p_note: note,
+            });
+            if (error) {
+              UI.showToast(`Investigation update failed: ${error.message}`);
+              return;
+            }
+            await loadAdminData();
+            renderOverview();
+            renderTransactions();
+            renderAlertsAndInvestigations();
+            renderAuditLogs();
+          }
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('admInvModal')).hide();
+          UI.showToast(`${inv.id}: ${action}`);
+        });
+      });
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('admInvModal')).show();
+    }
+
+    function openAdminComplaintModal(cmp) {
+      const body = document.getElementById('admComplaintModalBody');
+      if (!body) return;
+      body.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>${UI.escapeHtml(cmp.id)} &middot; ${UI.escapeHtml(cmp.txnRef)}</strong>
+          ${UI.badgeHtml(cmp.status)}
+        </div>
+        <div class="small mb-2"><strong>Category:</strong> ${UI.escapeHtml(cmp.category)}</div>
+        <div class="small mb-3 p-2 rounded bg-light border">${UI.escapeHtml(cmp.description)}</div>
+        <div class="mb-3">
+          <label for="admCmpNotesInput" class="form-label fs-form-label">Resolution Notes</label>
+          <textarea class="form-control fs-form-control" id="admCmpNotesInput" rows="3">${UI.escapeHtml(cmp.resolutionNotes || '')}</textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-success" data-adm-cmp-status="Resolved">Resolve Complaint</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-adm-cmp-status="Dismissed">Dismiss</button>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-adm-cmp-status]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const status = btn.dataset.admCmpStatus;
+          const notes = document.getElementById('admCmpNotesInput')?.value.trim() || '';
+          if (state.mode === 'supabase') {
+            const { error } = await state.client.rpc('admin_resolve_complaint', {
+              p_complaint_id: cmp.id,
+              p_status: status,
+              p_resolution_notes: notes,
+            });
+            if (error) {
+              UI.showToast(`Complaint update failed: ${error.message}`);
+              return;
+            }
+            await loadAdminData();
+            renderOverview();
+            renderComplaints();
+            renderAuditLogs();
+          }
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('admComplaintModal')).hide();
+          UI.showToast(`${cmp.id} marked ${status}.`);
+        });
+      });
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('admComplaintModal')).show();
+    }
 
     document.addEventListener('change', async (e) => {
       const toggle = e.target.closest('[data-rule-toggle]');
@@ -403,28 +604,16 @@
         if (rule) {
           rule.enabled = toggle.checked;
           if (state.mode === 'supabase') {
-            const { error: ruleErr } = await state.client
-              .from('risk_rules')
-              .update({ enabled: rule.enabled, updated_at: new Date().toISOString() })
-              .eq('id', rule.id);
+            const { error: ruleErr } = await state.client.rpc('admin_update_risk_rule', {
+              p_rule_id: rule.id,
+              p_enabled: rule.enabled,
+            });
             if (ruleErr) {
               toggle.checked = !rule.enabled;
               rule.enabled = toggle.checked;
               UI.showToast(`Rule update failed: ${ruleErr.message}`);
               return;
             }
-            await state.client.from('audit_logs').insert({
-              actor_id: state.user.id,
-              action: `${rule.enabled ? 'Enabled' : 'Disabled'} ${rule.id}`,
-              target_table: 'risk_rules',
-              target_id: String(rule.id),
-              details: {
-                user_ref: state.user.email,
-                event_type: 'Rule Configuration',
-                result: 'Success',
-                enabled: rule.enabled,
-              },
-            });
             await loadAdminData();
           } else {
             state.auditLogs.unshift({
@@ -441,6 +630,150 @@
           UI.showToast(`${rule.name} ${rule.enabled ? 'enabled' : 'disabled'}.`);
         }
       }
+
+      const invBtn = e.target.closest('[data-adm-inv]');
+      if (invBtn) {
+        const inv = state.investigations.find((i) => i.id === invBtn.dataset.admInv);
+        if (inv) openAdminInvModal(inv);
+      }
+
+      const cmpBtn = e.target.closest('[data-adm-cmp]');
+      if (cmpBtn) {
+        const cmp = state.complaints.find((c) => c.id === cmpBtn.dataset.admCmp);
+        if (cmp) openAdminComplaintModal(cmp);
+      }
+
+      const ruleSaveBtn = e.target.closest('[data-rule-save]');
+      if (ruleSaveBtn && state.mode === 'supabase') {
+        const ruleId = ruleSaveBtn.dataset.ruleSave;
+        const rule = state.rules.find((r) => r.id === ruleId);
+        if (!rule) return;
+        const labelInput = document.querySelector(`[data-rule-threshold-label="${ruleId}"]`);
+        const amtInput = document.querySelector(`[data-rule-threshold-amt="${ruleId}"]`);
+        const weightInput = document.querySelector(`[data-rule-weight="${ruleId}"]`);
+        const toggleInput = document.querySelector(`[data-rule-toggle="${ruleId}"]`);
+
+        const { error } = await state.client.rpc('admin_update_risk_rule', {
+          p_rule_id: ruleId,
+          p_enabled: toggleInput ? toggleInput.checked : rule.enabled,
+          p_threshold_amount: amtInput && amtInput.value !== '' ? Number(amtInput.value) : null,
+          p_threshold_label: labelInput ? labelInput.value.trim() : rule.threshold,
+          p_weight: weightInput ? Number(weightInput.value) : rule.weight,
+        });
+        if (error) {
+          UI.showToast(`Rule update failed: ${error.message}`);
+          return;
+        }
+        await loadAdminData();
+        renderRules();
+        renderAuditLogs();
+        renderOverview();
+        UI.showToast(`Saved ${ruleId} configuration.`);
+      }
     });
+
+    function openAdminInvModal(inv) {
+      const body = document.getElementById('admInvModalBody');
+      if (!body) return;
+      const rulesHtml = (inv.triggeredRules || []).length
+        ? inv.triggeredRules.map((r) => `<li><strong>${UI.escapeHtml(r.id)} (${UI.escapeHtml(r.name)})</strong> — ${UI.escapeHtml(r.reason || '')}</li>`).join('')
+        : `<li>Severity: ${UI.escapeHtml(inv.severity)}</li>`;
+
+      body.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div><strong>${UI.escapeHtml(inv.id)}</strong> &middot; Txn ${UI.escapeHtml(inv.txnRef)} ${inv.riskScore ? `(Score: ${inv.riskScore}/100)` : ''}</div>
+          ${UI.badgeHtml(inv.status)}
+        </div>
+        <div class="mb-3">
+          <div class="small fw-semibold text-secondary mb-1">Triggered Rules</div>
+          <ul class="small mb-0">${rulesHtml}</ul>
+        </div>
+        <div class="mb-3">
+          <div class="small fw-semibold text-secondary mb-1">Analyst Notes</div>
+          <ul class="small mb-2">${(inv.notes || []).map((n) => `<li>${UI.escapeHtml(n)}</li>`).join('') || '<li>No notes yet.</li>'}</ul>
+          <input type="text" class="form-control fs-form-control" id="admInvNoteInput" placeholder="Optional analyst decision note...">
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary" data-adm-inv-action="Under Investigation">Mark Under Investigation</button>
+          <button type="button" class="btn btn-sm btn-success" data-adm-inv-action="Clear Transaction">Clear Transaction</button>
+          <button type="button" class="btn btn-sm btn-danger" data-adm-inv-action="Confirm Suspicious Activity">Confirm Suspicious Activity</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-adm-inv-action="Close Investigation">Close Investigation</button>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-adm-inv-action]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const action = btn.dataset.admInvAction;
+          const note = document.getElementById('admInvNoteInput')?.value.trim() || null;
+          if (state.mode === 'supabase') {
+            const { error } = await state.client.rpc('resolve_investigation', {
+              p_investigation_id: inv.id,
+              p_action: action,
+              p_note: note,
+            });
+            if (error) {
+              UI.showToast(`Investigation update failed: ${error.message}`);
+              return;
+            }
+            await loadAdminData();
+            renderOverview();
+            renderTransactions();
+            renderAlertsAndInvestigations();
+            renderAuditLogs();
+          }
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('admInvModal')).hide();
+          UI.showToast(`${inv.id}: ${action}`);
+        });
+      });
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('admInvModal')).show();
+    }
+
+    function openAdminComplaintModal(cmp) {
+      const body = document.getElementById('admComplaintModalBody');
+      if (!body) return;
+      body.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>${UI.escapeHtml(cmp.id)} &middot; ${UI.escapeHtml(cmp.txnRef)}</strong>
+          ${UI.badgeHtml(cmp.status)}
+        </div>
+        <div class="small mb-2"><strong>Category:</strong> ${UI.escapeHtml(cmp.category)}</div>
+        <div class="small mb-3 p-2 rounded bg-light border">${UI.escapeHtml(cmp.description)}</div>
+        <div class="mb-3">
+          <label for="admCmpNotesInput" class="form-label fs-form-label">Resolution Notes</label>
+          <textarea class="form-control fs-form-control" id="admCmpNotesInput" rows="3">${UI.escapeHtml(cmp.resolutionNotes || '')}</textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-success" data-adm-cmp-status="Resolved">Resolve Complaint</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-adm-cmp-status="Dismissed">Dismiss</button>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-adm-cmp-status]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const status = btn.dataset.admCmpStatus;
+          const notes = document.getElementById('admCmpNotesInput')?.value.trim() || '';
+          if (state.mode === 'supabase') {
+            const { error } = await state.client.rpc('admin_resolve_complaint', {
+              p_complaint_id: cmp.id,
+              p_status: status,
+              p_resolution_notes: notes,
+            });
+            if (error) {
+              UI.showToast(`Complaint update failed: ${error.message}`);
+              return;
+            }
+            await loadAdminData();
+            renderOverview();
+            renderComplaints();
+            renderAuditLogs();
+          }
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('admComplaintModal')).hide();
+          UI.showToast(`${cmp.id} marked ${status}.`);
+        });
+      });
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('admComplaintModal')).show();
+    }
   });
 })();

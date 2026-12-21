@@ -312,6 +312,22 @@
           </div>
 
           <div class="fs-panel-card">
+            <div class="fs-panel-body border-bottom">
+              <div class="fs-filter-bar mb-0">
+                <input type="search" class="form-control fs-form-control" id="alertSearchInput" placeholder="Search Alert ID, Txn Ref, or reason..." style="max-width: 280px;">
+                <select class="form-select fs-form-select" id="alertStatusFilter" style="max-width: 170px;">
+                  <option value="">All Alerts</option>
+                  <option value="unread">Unread</option>
+                  <option value="read">Read</option>
+                </select>
+                <select class="form-select fs-form-select" id="alertSeverityFilter" style="max-width: 170px;">
+                  <option value="">All Severities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
             <div class="table-responsive">
               <table class="table fs-table">
                 <thead>
@@ -389,6 +405,22 @@
           </div>
 
           <div class="fs-panel-card">
+            <div class="fs-panel-body border-bottom">
+              <div class="fs-filter-bar mb-0">
+                <input type="search" class="form-control fs-form-control" id="alertSearchInput" placeholder="Search Alert ID, Txn Ref, or reason..." style="max-width: 280px;">
+                <select class="form-select fs-form-select" id="alertStatusFilter" style="max-width: 170px;">
+                  <option value="">All Alerts</option>
+                  <option value="unread">Unread</option>
+                  <option value="read">Read</option>
+                </select>
+                <select class="form-select fs-form-select" id="alertSeverityFilter" style="max-width: 170px;">
+                  <option value="">All Severities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
             <div class="table-responsive">
               <table class="table fs-table">
                 <thead>
@@ -591,6 +623,10 @@
         </div>
         <form id="newTxnForm">
           <div class="modal-body fs-modal-body">
+            <div class="alert alert-info py-2 px-3 small mb-3">
+              <i class="bi bi-cpu me-1" aria-hidden="true"></i>
+              <strong>Simulated Transaction Monitoring:</strong> Inputs are evaluated on the backend against your historical behaviour and active risk rules.
+            </div>
             <div class="mb-3">
               <label for="simMerchant" class="form-label fs-form-label">Merchant / Recipient</label>
               <input type="text" class="form-control fs-form-control" id="simMerchant" placeholder="e.g. CloudHost Services" required>
@@ -615,9 +651,10 @@
                 <option value="Unrecognized IP / Device">Unrecognized IP / Device</option>
               </select>
             </div>
+            <div id="simEvalResult" class="d-none mt-3 p-3 rounded border bg-light"></div>
           </div>
           <div class="modal-footer fs-modal-footer">
-            <button type="button" class="btn fs-btn-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn fs-btn-outline" data-bs-dismiss="modal">Close</button>
             <button type="submit" class="btn fs-btn-primary" id="simTxnSubmitBtn">Evaluate &amp; Submit</button>
           </div>
         </form>

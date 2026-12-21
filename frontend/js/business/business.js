@@ -65,6 +65,9 @@
         pendingBanner.innerHTML =
           '<i class="bi bi-x-octagon fs-5" aria-hidden="true"></i><div><strong>Application Rejected:</strong> Your business verification request was rejected. Please contact platform support.</div>';
       }
+      const isApproved = status === 'Approved';
+      const inviteBtn = document.querySelector('[data-bs-target="#inviteMemberModal"]');
+      if (inviteBtn && state.mode === 'supabase') inviteBtn.disabled = !isApproved;
     }
     if (state.business) {
       document.getElementById('setBizName').value = state.business.business_name || '';
@@ -82,6 +85,8 @@
       status: r.status,
       riskScore: r.risk_score,
       riskLevel: r.risk_level,
+      riskExplanation: r.risk_explanation || '',
+      triggeredRules: Array.isArray(r.triggered_rules) ? r.triggered_rules : [],
     }));
 
     state.alerts = (alertsRes.data || []).map((a) => ({
@@ -104,7 +109,11 @@
     state.investigations = (invRes.data || []).map((i) => ({
       id: i.id,
       txnRef: i.transaction_id || 'N/A',
-      indicators: [i.severity + ' Severity'],
+      riskScore: i.risk_score || 0,
+      triggeredRules: Array.isArray(i.triggered_rules) ? i.triggered_rules : [],
+      indicators: Array.isArray(i.triggered_rules) && i.triggered_rules.length
+        ? i.triggered_rules.map((r) => `${r.id}: ${r.name}`)
+        : [i.severity + ' Severity'],
       status: i.status,
       investigator: i.assigned_investigator,
       notes: Array.isArray(i.notes) ? i.notes : [],
@@ -122,11 +131,57 @@
 
   function renderOverview() {
     const txns = state.transactions;
+    const totalVolume = txns.reduce((sum, t) => sum + Number(t.amount || 0), 0);
     document.getElementById('bizStatTotal').textContent = txns.length;
     document.getElementById('bizStatApproved').textContent = txns.filter((t) => t.status === 'Approved').length;
     document.getElementById('bizStatPending').textContent = txns.filter((t) => t.status === 'Pending').length;
     document.getElementById('bizStatFlagged').textContent = txns.filter((t) => t.status === 'Flagged').length;
     document.getElementById('bizStatHighRisk').textContent = txns.filter((t) => t.riskLevel === 'High').length;
+    const volEl = document.getElementById('bizStatVolume');
+    if (volEl) volEl.textContent = UI.formatCurrency(totalVolume);
+
+    const riskDistBody = document.getElementById('bizRiskDistBody');
+    if (riskDistBody) {
+      const total = txns.length || 1;
+      const lowPct = txns.length ? Math.round((txns.filter((t) => t.riskLevel === 'Low').length / total) * 100) : 0;
+      const medPct = txns.length ? Math.round((txns.filter((t) => t.riskLevel === 'Medium').length / total) * 100) : 0;
+      const highPct = txns.length ? Math.max(0, 100 - lowPct - medPct) : 0;
+      riskDistBody.innerHTML = `
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>Low Risk</span><strong>${lowPct}%</strong></div>
+          <div class="progress" style="height: 8px;"><div class="progress-bar bg-success" style="width: ${lowPct}%"></div></div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>Medium Risk</span><strong>${medPct}%</strong></div>
+          <div class="progress" style="height: 8px;"><div class="progress-bar bg-warning" style="width: ${medPct}%"></div></div>
+        </div>
+        <div>
+          <div class="d-flex justify-content-between small mb-1"><span>High Risk</span><strong>${highPct}%</strong></div>
+          <div class="progress" style="height: 8px;"><div class="progress-bar bg-danger" style="width: ${highPct}%"></div></div>
+        </div>
+      `;
+    }
+
+    const alertDistBody = document.getElementById('bizAlertDistBody');
+    if (alertDistBody) {
+      const highAlerts = state.alerts.filter((a) => a.severity === 'High').length;
+      const medAlerts = state.alerts.filter((a) => a.severity === 'Medium').length;
+      const openAlerts = state.alerts.filter((a) => a.investigationStatus === 'Open').length;
+      alertDistBody.innerHTML = `
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span>High Severity Alerts</span>
+          <strong>${highAlerts}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span>Medium Severity Alerts</span>
+          <strong>${medAlerts}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 small">
+          <span>Open Investigations</span>
+          <strong>${openAlerts}</strong>
+        </div>
+      `;
+    }
 
     const volumeItems =
       state.mode === 'supabase'
@@ -293,32 +348,91 @@
     const inv = state.investigations.find((i) => i.id === invId);
     if (!inv) return;
 
+    const isApprovedBiz = state.mode !== 'supabase' || (state.business && state.business.verification_status === 'Approved');
+    const txn = state.transactions.find((t) => t.id === inv.txnRef);
+    const rulesHtml = (inv.triggeredRules || []).length
+      ? inv.triggeredRules.map((r) => `<li><strong>${UI.escapeHtml(r.id)} (${UI.escapeHtml(r.name)})</strong> — ${UI.escapeHtml(r.reason || '')}</li>`).join('')
+      : inv.indicators.map((n) => `<li>${UI.escapeHtml(n)}</li>`).join('');
+
     const body = document.getElementById('invDetailBody');
     body.innerHTML = `
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <div><strong>${UI.escapeHtml(inv.id)}</strong> &middot; Txn ${UI.escapeHtml(inv.txnRef)}</div>
+        <div>
+          <strong>${UI.escapeHtml(inv.id)}</strong> &middot; Txn ${UI.escapeHtml(inv.txnRef)}
+          ${txn ? `&middot; ${UI.formatCurrency(txn.amount)}` : ''}
+          ${inv.riskScore ? `<span class="small text-secondary ms-1">(Score: ${inv.riskScore}/100)</span>` : ''}
+        </div>
         ${UI.badgeHtml(inv.status)}
       </div>
+      ${txn && txn.riskExplanation ? `<div class="small mb-2"><strong>Risk Explanation:</strong> ${UI.escapeHtml(txn.riskExplanation)}</div>` : ''}
       <div class="mb-3">
-        <div class="small fw-semibold text-secondary mb-1">Investigation Notes</div>
+        <div class="small fw-semibold text-secondary mb-1">Triggered Rules</div>
+        <ul class="small mb-0">${rulesHtml}</ul>
+      </div>
+      <div class="mb-3">
+        <div class="small fw-semibold text-secondary mb-1">Analyst Notes &amp; History</div>
         <ul class="small mb-2">${inv.notes.map((n) => `<li>${UI.escapeHtml(n)}</li>`).join('')}</ul>
       </div>
-      <form id="addInvNoteForm" class="d-flex gap-2">
-        <input type="text" class="form-control fs-form-control" id="newInvNoteInput" placeholder="Add investigation note..." required>
-        <button type="submit" class="btn fs-btn-primary btn-sm">Add Note</button>
+      <form id="addInvNoteForm" class="d-flex gap-2 mb-3">
+        <input type="text" class="form-control fs-form-control" id="newInvNoteInput" placeholder="Add investigation note..." required ${!isApprovedBiz ? 'disabled' : ''}>
+        <button type="submit" class="btn fs-btn-outline btn-sm" ${!isApprovedBiz ? 'disabled' : ''}>Add Note</button>
       </form>
+      <div class="border-top pt-3">
+        <div class="small fw-semibold text-secondary mb-2">Investigation Actions</div>
+        ${
+          !isApprovedBiz
+            ? '<div class="small text-warning">Business verification must be Approved to record investigation decisions.</div>'
+            : `<div class="d-flex flex-wrap gap-2">
+                 <button type="button" class="btn btn-sm btn-outline-primary" data-biz-inv-decision="Under Investigation">Mark Under Investigation</button>
+                 <button type="button" class="btn btn-sm btn-success" data-biz-inv-decision="Clear Transaction">Clear Transaction</button>
+                 <button type="button" class="btn btn-sm btn-danger" data-biz-inv-decision="Confirm Suspicious Activity">Confirm Suspicious Activity</button>
+                 <button type="button" class="btn btn-sm btn-outline-secondary" data-biz-inv-decision="Close Investigation">Close Investigation</button>
+               </div>`
+        }
+      </div>
     `;
 
     body.querySelector('#addInvNoteForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isApprovedBiz) return;
       const input = body.querySelector('#newInvNoteInput');
       if (!input.value.trim()) return;
       inv.notes.push(`${new Date().toISOString().slice(0, 10)} — ${input.value.trim()}`);
       if (state.mode === 'supabase') {
-        await state.client.from('investigations').update({ notes: inv.notes }).eq('id', inv.id);
+        const { error } = await state.client.from('investigations').update({ notes: inv.notes }).eq('id', inv.id);
+        if (error) {
+          UI.showToast(`Failed to add note: ${error.message}`);
+          return;
+        }
       }
       openInvestigationModal(inv.id);
       UI.showToast(`Note added to ${inv.id}.`);
+    });
+
+    body.querySelectorAll('[data-biz-inv-decision]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const action = btn.dataset.bizInvDecision;
+        const noteInput = body.querySelector('#newInvNoteInput');
+        const note = noteInput ? noteInput.value.trim() : '';
+        if (state.mode === 'supabase') {
+          const { error } = await state.client.rpc('resolve_investigation', {
+            p_investigation_id: inv.id,
+            p_action: action,
+            p_note: note || null,
+          });
+          if (error) {
+            UI.showToast(`Action failed: ${error.message}`);
+            return;
+          }
+          await loadBusinessData();
+          renderOverview();
+          renderTransactions();
+          renderAlerts();
+          renderInvestigations();
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('invDetailModal')).hide();
+        UI.showToast(`${inv.id}: ${action}`);
+      });
     });
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('invDetailModal')).show();

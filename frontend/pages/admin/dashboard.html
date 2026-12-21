@@ -56,6 +56,10 @@
           <i class="bi bi-search" aria-hidden="true"></i>
           <span>Investigations</span>
         </button>
+        <button type="button" class="fs-sidebar-link" data-view="complaints">
+          <i class="bi bi-flag" aria-hidden="true"></i>
+          <span>Complaints</span>
+        </button>
         <button type="button" class="fs-sidebar-link" data-view="rules">
           <i class="bi bi-sliders" aria-hidden="true"></i>
           <span>Risk Rules</span>
@@ -163,6 +167,12 @@
               <div class="fs-stat-card">
                 <div class="fs-stat-label mb-1">Approvals</div>
                 <div class="fs-stat-value text-primary" id="admStatApprovals">0</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="fs-stat-card">
+                <div class="fs-stat-label mb-1">Complaints</div>
+                <div class="fs-stat-value text-info" id="admStatComplaints">0</div>
               </div>
             </div>
           </div>
@@ -363,9 +373,37 @@
                     <th>Severity</th>
                     <th>Status</th>
                     <th>Resolution History</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="admInvTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: COMPLAINTS -->
+        <section class="fs-portal-view d-none" data-view-section="complaints">
+          <div class="fs-page-header">
+            <div>
+              <h1 class="fs-page-title">Customer Complaints</h1>
+              <p class="fs-page-subtitle">Review suspicious activity reports and record resolutions.</p>
+            </div>
+          </div>
+          <div class="fs-panel-card">
+            <div class="table-responsive">
+              <table class="table fs-table">
+                <thead>
+                  <tr>
+                    <th>Complaint ID</th>
+                    <th>Transaction Ref</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Resolution Notes</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admComplaintsTbody"></tbody>
               </table>
             </div>
           </div>
@@ -376,7 +414,7 @@
           <div class="fs-page-header">
             <div>
               <h1 class="fs-page-title">Risk Rule Management</h1>
-              <p class="fs-page-subtitle">Configure rule-based fraud detection thresholds and active status.</p>
+              <p class="fs-page-subtitle">Configure rule-based fraud detection thresholds, weights, and active status.</p>
             </div>
           </div>
           <div class="fs-panel-card">
@@ -384,11 +422,13 @@
               <table class="table fs-table">
                 <thead>
                   <tr>
-                    <th>Rule Name</th>
+                    <th>Rule</th>
                     <th>Description</th>
                     <th>Threshold</th>
+                    <th>Weight</th>
                     <th>Severity</th>
                     <th>Enabled</th>
+                    <th>Save</th>
                   </tr>
                 </thead>
                 <tbody id="admRulesTbody"></tbody>
@@ -456,6 +496,38 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Admin Investigation Modal -->
+  <div class="modal fade" id="admInvModal" tabindex="-1" aria-labelledby="admInvModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content fs-modal-content">
+        <div class="modal-header fs-modal-header">
+          <h2 class="modal-title fs-modal-title" id="admInvModalTitle">Investigation Case</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body fs-modal-body" id="admInvModalBody"></div>
+        <div class="modal-footer fs-modal-footer">
+          <button type="button" class="btn fs-btn-outline" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Complaint Modal -->
+  <div class="modal fade" id="admComplaintModal" tabindex="-1" aria-labelledby="admComplaintModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content fs-modal-content">
+        <div class="modal-header fs-modal-header">
+          <h2 class="modal-title fs-modal-title" id="admComplaintModalTitle">Review Complaint</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body fs-modal-body" id="admComplaintModalBody"></div>
+        <div class="modal-footer fs-modal-footer">
+          <button type="button" class="btn fs-btn-outline" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
     </div>
   </div>
 

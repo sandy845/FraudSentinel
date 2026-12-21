@@ -21,6 +21,9 @@
     search: '',
     status: '',
     risk: '',
+    alertSearch: '',
+    alertStatus: '',
+    alertSeverity: '',
     transactions: [],
     alerts: [],
     complaints: [],
@@ -39,6 +42,10 @@
       status: row.status,
       riskScore: row.risk_score,
       riskLevel: row.risk_level,
+      riskExplanation: row.risk_explanation || '',
+      triggeredRules: Array.isArray(row.triggered_rules) ? row.triggered_rules : [],
+      historicalContext: row.historical_context && typeof row.historical_context === 'object' ? row.historical_context : null,
+      evaluatedAt: (row.evaluated_at || row.created_at || '').slice(0, 19).replace('T', ' '),
       indicators: Array.isArray(row.indicators) ? row.indicators : [],
       timeline: Array.isArray(row.timeline) ? row.timeline : [],
     };
@@ -260,6 +267,22 @@
     const txn = state.transactions.find((t) => t.id === txnId);
     if (!txn) return;
 
+    const hist = txn.historicalContext;
+    const histHtml = hist
+      ? `<div class="mb-3 p-2 rounded border bg-light small">
+           <div class="fw-semibold text-uppercase text-secondary mb-1">Historical Behaviour Snapshot</div>
+           <div>Prior Txns: <strong>${Number(hist.total_previous_txns || 0)}</strong> &middot; Historical Avg: <strong>${UI.formatCurrency(hist.historical_avg_amount || 0)}</strong> &middot; Recent (10m): <strong>${Number(hist.recent_10m_txns || 0)}</strong> &middot; Recognized Device: <strong>${hist.recognized_device ? 'Yes' : 'No'}</strong></div>
+         </div>`
+      : '';
+
+    const rulesHtml = txn.triggeredRules && txn.triggeredRules.length
+      ? txn.triggeredRules
+          .map(
+            (r) => `<li><strong>${UI.escapeHtml(r.id || '')} (${UI.escapeHtml(r.name || '')})</strong> +${Number(r.points || 0)} pts — ${UI.escapeHtml(r.reason || '')}</li>`
+          )
+          .join('')
+      : txn.indicators.map((ind) => `<li>${UI.escapeHtml(ind)}</li>`).join('');
+
     const modalBody = document.getElementById('txnDetailBody');
     modalBody.innerHTML = `
       <div class="row g-3 mb-3">
@@ -268,21 +291,23 @@
           <div class="fw-bold">${UI.escapeHtml(txn.id)}</div>
         </div>
         <div class="col-sm-6">
-          <div class="small text-secondary">Amount &amp; Date</div>
-          <div class="fw-bold">${UI.formatCurrency(txn.amount)} &middot; ${UI.escapeHtml(txn.date)}</div>
+          <div class="small text-secondary">Amount &amp; Evaluated At</div>
+          <div class="fw-bold">${UI.formatCurrency(txn.amount)} &middot; ${UI.escapeHtml(txn.evaluatedAt || txn.date)}</div>
         </div>
         <div class="col-sm-6">
-          <div class="small text-secondary">Payment Method</div>
-          <div>${UI.escapeHtml(txn.method)}</div>
+          <div class="small text-secondary">Payment Method &amp; Device</div>
+          <div>${UI.escapeHtml(txn.method)} &middot; ${UI.escapeHtml(txn.device)}</div>
         </div>
         <div class="col-sm-6">
           <div class="small text-secondary">Status &amp; Rule Risk Score</div>
           <div>${UI.badgeHtml(txn.status)} ${UI.badgeHtml(txn.riskLevel)} <span class="small text-secondary ms-1">(Score: ${txn.riskScore}/100)</span></div>
         </div>
       </div>
+      ${txn.riskExplanation ? `<div class="mb-3 small"><strong>Risk Explanation:</strong> ${UI.escapeHtml(txn.riskExplanation)}</div>` : ''}
+      ${histHtml}
       <div class="mb-3">
-        <div class="small fw-semibold text-uppercase text-secondary mb-1">Security Indicators</div>
-        <ul class="small mb-0">${txn.indicators.map((ind) => `<li>${UI.escapeHtml(ind)}</li>`).join('')}</ul>
+        <div class="small fw-semibold text-uppercase text-secondary mb-1">Triggered Rules &amp; Indicators</div>
+        <ul class="small mb-0">${rulesHtml}</ul>
       </div>
       <div>
         <div class="small fw-semibold text-uppercase text-secondary mb-2">Transaction Timeline</div>
@@ -305,11 +330,26 @@
   }
 
   function renderAlerts() {
+    const filteredAlerts = state.alerts.filter((a) => {
+      const q = state.alertSearch.toLowerCase();
+      const matchQ =
+        !q ||
+        a.id.toLowerCase().includes(q) ||
+        String(a.txnRef || '').toLowerCase().includes(q) ||
+        String(a.reason || a.description || '').toLowerCase().includes(q);
+      const matchStatus =
+        !state.alertStatus ||
+        (state.alertStatus === 'unread' && !a.read) ||
+        (state.alertStatus === 'read' && a.read);
+      const matchSeverity = !state.alertSeverity || a.severity === state.alertSeverity;
+      return matchQ && matchStatus && matchSeverity;
+    });
+
     const tbody = document.getElementById('customerAlertsTbody');
-    if (!state.alerts.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-3">No security alerts found.</td></tr>';
+    if (!filteredAlerts.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-3">No security alerts match the active filters.</td></tr>';
     } else {
-      tbody.innerHTML = state.alerts
+      tbody.innerHTML = filteredAlerts
         .map(
           (a) => `
           <tr>
@@ -436,64 +476,109 @@
       const amount = Number(document.getElementById('simAmount').value);
       const method = document.getElementById('simMethod').value;
       const device = document.getElementById('simDevice').value;
+      const resultBox = document.getElementById('simEvalResult');
+      const submitBtn = document.getElementById('simTxnSubmitBtn');
 
-      if (!merchant || !Number.isFinite(amount) || amount <= 0) return;
-
-      if (state.mode === 'supabase') {
-        let evaluatedTxn = null;
-        const { data: fnData, error: fnError } = await state.client.functions.invoke('evaluate-transaction', {
-          body: { merchant, amount, payment_method: method, device_indicator: device },
-        });
-
-        if (!fnError && fnData && fnData.transaction) {
-          evaluatedTxn = fnData.transaction;
-        } else {
-          const { data: rpcData, error: rpcError } = await state.client.rpc('evaluate_transaction', {
-            p_merchant: merchant,
-            p_amount: amount,
-            p_payment_method: method,
-            p_device_indicator: device,
-          });
-          if (rpcError) {
-            UI.showToast(`Evaluation error: ${rpcError.message}`);
-            return;
-          }
-          evaluatedTxn = rpcData ? rpcData.transaction : null;
-        }
-
-        await loadPortalData();
-        if (evaluatedTxn) {
-          UI.showToast(`Evaluated ${evaluatedTxn.id}: ${evaluatedTxn.status} (Score ${evaluatedTxn.risk_score}/100)`);
-        } else {
-          UI.showToast('Transaction evaluated.');
-        }
-      } else {
-        const score = amount > 2000 ? 82 : device.includes('Unrecognized') ? 55 : 12;
-        const level = score >= 70 ? 'High' : score >= 40 ? 'Medium' : 'Low';
-        const status = score >= 70 ? 'Flagged' : score >= 40 ? 'Pending' : 'Approved';
-        state.transactions.unshift({
-          id: `TXN-${Math.floor(1000 + Math.random() * 9000)}`,
-          customerRef: Data.customerProfile.id,
-          merchant,
-          amount,
-          date: '2026-12-16 22:40',
-          method,
-          device,
-          status,
-          riskScore: score,
-          riskLevel: level,
-          indicators: ['Evaluated locally (add Supabase keys for Edge Function)'],
-          timeline: [{ time: '22:40:00', event: `Evaluated as ${status}` }],
-        });
-        UI.showToast(`Simulated evaluation: ${status} (Score ${score}/100)`);
+      if (!merchant || !Number.isFinite(amount) || amount <= 0) {
+        UI.showToast('Please enter a valid merchant name and positive amount.');
+        return;
       }
 
-      renderOverview();
-      renderTransactionsTable();
-      renderAlerts();
-      populateReportTxnSelect();
-      e.target.reset();
-      bootstrap.Modal.getOrCreateInstance(document.getElementById('newTxnModal')).hide();
+      if (resultBox) resultBox.classList.add('d-none');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Evaluating...';
+      }
+
+      try {
+        let evaluatedTxn = null;
+        if (state.mode === 'supabase') {
+          const { data: fnData, error: fnError } = await state.client.functions.invoke('evaluate-transaction', {
+            body: { merchant, amount, payment_method: method, device_indicator: device },
+          });
+
+          if (!fnError && fnData && fnData.transaction) {
+            evaluatedTxn = fnData.transaction;
+          } else {
+            const { data: rpcData, error: rpcError } = await state.client.rpc('evaluate_transaction', {
+              p_merchant: merchant,
+              p_amount: amount,
+              p_payment_method: method,
+              p_device_indicator: device,
+            });
+            if (rpcError) {
+              UI.showToast(`Evaluation error: ${rpcError.message}`);
+              return;
+            }
+            evaluatedTxn = rpcData ? rpcData.transaction : null;
+          }
+
+          await loadPortalData();
+        } else {
+          const score = amount > 2000 ? 82 : device.includes('Unrecognized') ? 55 : 12;
+          const level = score >= 70 ? 'High' : score >= 40 ? 'Medium' : 'Low';
+          const status = score >= 70 ? 'Flagged' : score >= 40 ? 'Pending' : 'Approved';
+          evaluatedTxn = {
+            id: `TXN-${Math.floor(1000 + Math.random() * 9000)}`,
+            status,
+            risk_score: score,
+            risk_level: level,
+            risk_explanation: 'Local preview evaluation (connect Supabase for historical intelligence).',
+            triggered_rules: [],
+            evaluated_at: new Date().toISOString(),
+          };
+          state.transactions.unshift({
+            id: evaluatedTxn.id,
+            customerRef: Data.customerProfile.id,
+            merchant,
+            amount,
+            date: '2026-12-16 22:40',
+            method,
+            device,
+            status,
+            riskScore: score,
+            riskLevel: level,
+            riskExplanation: evaluatedTxn.risk_explanation,
+            triggeredRules: [],
+            evaluatedAt: evaluatedTxn.evaluated_at.slice(0, 19).replace('T', ' '),
+            indicators: [evaluatedTxn.risk_explanation],
+            timeline: [{ time: '22:40:00', event: `Evaluated as ${status}` }],
+          });
+        }
+
+        renderOverview();
+        renderTransactionsTable();
+        renderAlerts();
+        populateReportTxnSelect();
+        e.target.reset();
+
+        if (evaluatedTxn && resultBox) {
+          const rules = Array.isArray(evaluatedTxn.triggered_rules) ? evaluatedTxn.triggered_rules : [];
+          const rulesText = rules.length
+            ? rules.map((r) => `${r.id}: ${r.name}`).join(', ')
+            : 'None (Passed baseline checks)';
+          const ts = (evaluatedTxn.evaluated_at || evaluatedTxn.created_at || new Date().toISOString())
+            .slice(0, 19)
+            .replace('T', ' ');
+          resultBox.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="small">Backend Evaluation Result &middot; ${UI.escapeHtml(evaluatedTxn.id)}</strong>
+              <span>${UI.badgeHtml(evaluatedTxn.status)} ${UI.badgeHtml(evaluatedTxn.risk_level)}</span>
+            </div>
+            <div class="small mb-1"><strong>Risk Score:</strong> ${Number(evaluatedTxn.risk_score || 0)}/100</div>
+            <div class="small mb-1"><strong>Triggered Rules:</strong> ${UI.escapeHtml(rulesText)}</div>
+            <div class="small mb-1"><strong>Explanation:</strong> ${UI.escapeHtml(evaluatedTxn.risk_explanation || 'Evaluated by rule engine.')}</div>
+            <div class="small text-secondary"><strong>Evaluated At:</strong> ${UI.escapeHtml(ts)} UTC</div>
+          `;
+          resultBox.classList.remove('d-none');
+          UI.showToast(`Evaluated ${evaluatedTxn.id}: ${evaluatedTxn.status} (${evaluatedTxn.risk_score}/100)`);
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Evaluate & Submit';
+        }
+      }
     });
 
     document.getElementById('customerProfileForm').addEventListener('submit', async (e) => {
@@ -641,6 +726,28 @@
       state.page += 1;
       renderTransactionsTable();
     });
+
+    const alertSearchEl = document.getElementById('alertSearchInput');
+    const alertStatusEl = document.getElementById('alertStatusFilter');
+    const alertSeverityEl = document.getElementById('alertSeverityFilter');
+    if (alertSearchEl) {
+      alertSearchEl.addEventListener('input', (e) => {
+        state.alertSearch = e.target.value;
+        renderAlerts();
+      });
+    }
+    if (alertStatusEl) {
+      alertStatusEl.addEventListener('change', (e) => {
+        state.alertStatus = e.target.value;
+        renderAlerts();
+      });
+    }
+    if (alertSeverityEl) {
+      alertSeverityEl.addEventListener('change', (e) => {
+        state.alertSeverity = e.target.value;
+        renderAlerts();
+      });
+    }
 
     document.addEventListener('click', async (e) => {
       const txnBtn = e.target.closest('[data-txn-id]');

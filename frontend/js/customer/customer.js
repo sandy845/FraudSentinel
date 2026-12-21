@@ -378,20 +378,43 @@
     const dot = document.getElementById('notifDot');
     if (dot) dot.classList.toggle('d-none', unreadCount === 0);
 
+    const unreadBadge = document.getElementById('notifUnreadBadge');
+    if (unreadBadge) {
+      unreadBadge.textContent = unreadCount;
+      unreadBadge.classList.toggle('d-none', unreadCount === 0);
+    }
+
     const dropList = document.getElementById('notifDropdownList');
     if (dropList) {
       dropList.innerHTML = state.alerts.length
         ? state.alerts
-            .map(
-              (a) => `
-              <div class="p-2 rounded mb-1 ${a.read ? '' : 'bg-light'}">
-                <div class="fw-semibold">${UI.escapeHtml(a.type)}</div>
-                <div class="text-secondary">${UI.escapeHtml(a.date)}</div>
-              </div>
-            `
-            )
+            .slice(0, 6)
+            .map((a) => {
+              const sev = String(a.severity || '').toLowerCase();
+              const iconCls = sev === 'high' ? 'is-high' : sev === 'medium' ? 'is-med' : 'is-low';
+              const iconName = sev === 'high' ? 'bi-exclamation-triangle-fill' : sev === 'medium' ? 'bi-shield-exclamation' : 'bi-shield-check';
+              return `
+                <div class="fs-notif-item ${a.read ? '' : 'is-unread'}">
+                  <span class="fs-notif-item-icon ${iconCls}"><i class="bi ${iconName}" aria-hidden="true"></i></span>
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                      <span class="fw-semibold small text-truncate">${UI.escapeHtml(a.type)}</span>
+                      ${a.read ? '' : '<span class="badge bg-primary-subtle text-primary" style="font-size: 0.62rem;">New</span>'}
+                    </div>
+                    <div class="small text-secondary text-truncate">${UI.escapeHtml(a.description || a.reason || '')}</div>
+                    <div class="text-secondary" style="font-size: 0.7rem;">${UI.escapeHtml(a.date)}</div>
+                  </div>
+                </div>
+              `;
+            })
             .join('')
-        : '<div class="p-2 text-secondary">No notifications</div>';
+        : `
+          <div class="fs-notif-empty">
+            <div class="fs-notif-empty-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></div>
+            <div class="fw-semibold small text-dark mb-1">All Caught Up</div>
+            <div class="small text-secondary">No security alerts right now.</div>
+          </div>
+        `;
     }
   }
 

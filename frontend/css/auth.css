@@ -266,11 +266,18 @@
   padding-right: 2.75rem;
 }
 
+.fs-password-group .fs-form-control.is-valid,
+.fs-password-group .fs-form-control.is-invalid {
+  padding-right: 4.5rem;
+  background-position: right 2.75rem center;
+}
+
 .fs-password-toggle {
   position: absolute;
   top: 50%;
   right: 0.625rem;
   transform: translateY(-50%);
+  z-index: 2;
   background: transparent;
   border: none;
   color: var(--fs-text-secondary);

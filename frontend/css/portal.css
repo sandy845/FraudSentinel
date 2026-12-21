@@ -3,6 +3,13 @@
    Reuses global design tokens from css/style.css
    ========================================================================== */
 
+:root {
+  --fs-motion-fast: 140ms;
+  --fs-motion-base: 200ms;
+  --fs-motion-reveal: 300ms;
+  --fs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .fs-portal-body {
   background-color: var(--fs-main-bg);
   color: var(--fs-text-primary);
@@ -1099,6 +1106,17 @@
   max-width: 360px;
 }
 
+@keyframes fsToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .fs-toast {
   background-color: var(--fs-primary-navy);
   color: #FFFFFF;
@@ -1110,6 +1128,61 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
+  animation: fsToastIn var(--fs-motion-base) var(--fs-ease-out) both;
+  transition: opacity var(--fs-motion-base) var(--fs-ease-out), transform var(--fs-motion-base) var(--fs-ease-out);
+}
+
+.fs-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+}
+
+/* Staggered Stat Card Reveal & Tabular Numerals */
+.fs-stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fsStatReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fs-portal-view:not(.d-none) .row > [class*="col-"] .fs-stat-card {
+  animation: fsStatReveal var(--fs-motion-reveal) var(--fs-ease-out) backwards;
+}
+
+.fs-portal-view:not(.d-none) .row > [class*="col-"]:nth-child(2) .fs-stat-card { animation-delay: 40ms; }
+.fs-portal-view:not(.d-none) .row > [class*="col-"]:nth-child(3) .fs-stat-card { animation-delay: 80ms; }
+.fs-portal-view:not(.d-none) .row > [class*="col-"]:nth-child(4) .fs-stat-card { animation-delay: 120ms; }
+.fs-portal-view:not(.d-none) .row > [class*="col-"]:nth-child(5) .fs-stat-card { animation-delay: 160ms; }
+.fs-portal-view:not(.d-none) .row > [class*="col-"]:nth-child(6) .fs-stat-card { animation-delay: 200ms; }
+.fs-portal-view:not(.d-none) .row > [class*="col-"]:nth-child(7) .fs-stat-card { animation-delay: 240ms; }
+
+/* Subtle Press Feedback & Smooth Row Transitions */
+.fs-portal-body .btn {
+  transition: background-color var(--fs-motion-fast) var(--fs-ease-out),
+    border-color var(--fs-motion-fast) var(--fs-ease-out),
+    color var(--fs-motion-fast) var(--fs-ease-out),
+    transform var(--fs-motion-fast) var(--fs-ease-out),
+    box-shadow var(--fs-motion-fast) var(--fs-ease-out);
+}
+
+.fs-portal-body .btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.fs-table tbody tr {
+  transition: background-color var(--fs-motion-fast) var(--fs-ease-out);
+}
+
+.fs-portal-body .modal.fade .modal-dialog {
+  transition: transform var(--fs-motion-base) var(--fs-ease-out);
 }
 
 /* Admin Privileged Notice */

@@ -133,16 +133,13 @@
   }
 
   function renderOverview() {
-    document.getElementById('admStatCustomers').textContent = state.customers.length;
-    document.getElementById('admStatBusinesses').textContent = state.businesses.length;
-    document.getElementById('admStatTxns').textContent = state.transactions.length;
-    document.getElementById('admStatFlagged').textContent = state.transactions.filter((t) => t.status === 'Flagged').length;
-    document.getElementById('admStatOpenInv').textContent = state.investigations.filter((i) => i.status !== 'Closed').length;
-    document.getElementById('admStatApprovals').textContent = state.businesses.filter((b) => b.status === 'Pending').length;
-    const cmpStatEl = document.getElementById('admStatComplaints');
-    if (cmpStatEl) {
-      cmpStatEl.textContent = state.complaints.filter((c) => c.status === 'Under Review').length;
-    }
+    UI.animateNumber('admStatCustomers', state.customers.length, { delay: 0 });
+    UI.animateNumber('admStatBusinesses', state.businesses.length, { delay: 45 });
+    UI.animateNumber('admStatTxns', state.transactions.length, { delay: 90 });
+    UI.animateNumber('admStatFlagged', state.transactions.filter((t) => t.status === 'Flagged').length, { delay: 135 });
+    UI.animateNumber('admStatOpenInv', state.investigations.filter((i) => i.status !== 'Closed').length, { delay: 180 });
+    UI.animateNumber('admStatApprovals', state.businesses.filter((b) => b.status === 'Pending').length, { delay: 225 });
+    UI.animateNumber('admStatComplaints', state.complaints.filter((c) => c.status === 'Under Review').length, { delay: 270 });
 
     const admChartItems =
       state.mode === 'supabase'

@@ -132,13 +132,12 @@
   function renderOverview() {
     const txns = state.transactions;
     const totalVolume = txns.reduce((sum, t) => sum + Number(t.amount || 0), 0);
-    document.getElementById('bizStatTotal').textContent = txns.length;
-    document.getElementById('bizStatApproved').textContent = txns.filter((t) => t.status === 'Approved').length;
-    document.getElementById('bizStatPending').textContent = txns.filter((t) => t.status === 'Pending').length;
-    document.getElementById('bizStatFlagged').textContent = txns.filter((t) => t.status === 'Flagged').length;
-    document.getElementById('bizStatHighRisk').textContent = txns.filter((t) => t.riskLevel === 'High').length;
-    const volEl = document.getElementById('bizStatVolume');
-    if (volEl) volEl.textContent = UI.formatCurrency(totalVolume);
+    UI.animateNumber('bizStatTotal', txns.length, { delay: 0 });
+    UI.animateNumber('bizStatApproved', txns.filter((t) => t.status === 'Approved').length, { delay: 50 });
+    UI.animateNumber('bizStatPending', txns.filter((t) => t.status === 'Pending').length, { delay: 100 });
+    UI.animateNumber('bizStatFlagged', txns.filter((t) => t.status === 'Flagged').length, { delay: 150 });
+    UI.animateNumber('bizStatHighRisk', txns.filter((t) => t.riskLevel === 'High').length, { delay: 200 });
+    UI.animateNumber('bizStatVolume', totalVolume, { format: 'currency', delay: 250, duration: 900 });
 
     const riskDistBody = document.getElementById('bizRiskDistBody');
     if (riskDistBody) {

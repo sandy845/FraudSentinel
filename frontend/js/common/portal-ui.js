@@ -33,14 +33,16 @@ window.FraudSentinelPortal = (function () {
   }
 
   /**
-   * Initialize SPA-style view switching inside a portal.
+   * Initialize SPA-style view switching inside a portal with URL hash history support.
    */
   function initViewSwitcher(onViewChange) {
     const navButtons = document.querySelectorAll('.fs-sidebar-link[data-view]');
     const sections = document.querySelectorAll('.fs-portal-view[data-view-section]');
     const breadcrumbEl = document.getElementById('breadcrumbCurrent');
+    const validViews = new Set(Array.from(navButtons).map((b) => b.dataset.view));
 
-    function switchTo(viewId) {
+    function switchTo(viewId, { updateHash = true } = {}) {
+      if (!validViews.has(viewId)) return;
       navButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.view === viewId);
       });
@@ -50,6 +52,9 @@ window.FraudSentinelPortal = (function () {
       const activeBtn = Array.from(navButtons).find((b) => b.dataset.view === viewId);
       if (breadcrumbEl && activeBtn) {
         breadcrumbEl.textContent = activeBtn.textContent.trim();
+      }
+      if (updateHash && window.location.hash !== `#${viewId}`) {
+        history.pushState({ viewId }, '', `#${viewId}`);
       }
       if (typeof onViewChange === 'function') {
         onViewChange(viewId);
@@ -61,11 +66,87 @@ window.FraudSentinelPortal = (function () {
       btn.addEventListener('click', () => switchTo(btn.dataset.view));
     });
 
+    window.addEventListener('popstate', () => {
+      const hashView = window.location.hash.replace('#', '');
+      if (hashView && validViews.has(hashView)) {
+        switchTo(hashView, { updateHash: false });
+      } else if (navButtons.length) {
+        switchTo(navButtons[0].dataset.view, { updateHash: false });
+      }
+    });
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash && validViews.has(initialHash)) {
+      switchTo(initialHash, { updateHash: false });
+    }
+
     return { switchTo };
   }
 
   /**
-   * Show a non-intrusive toast notification.
+   * Smoothly animate a dashboard numeric KPI to its real target value.
+   */
+  const activeCounterFrames = new WeakMap();
+
+  function animateNumber(elOrId, targetValue, options = {}) {
+    const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+    if (!el) return;
+
+    const target = Number(targetValue);
+    const safeTarget = Number.isFinite(target) ? target : 0;
+    const format = options.format || 'integer';
+    const duration = typeof options.duration === 'number' ? options.duration : 780;
+    const delay = typeof options.delay === 'number' ? options.delay : 0;
+
+    const formatOut = (val) => {
+      if (format === 'currency') return formatCurrency(val);
+      if (format === 'percent') return `${Math.round(val)}%`;
+      if (format === 'decimal') return Number(val).toFixed(options.decimals ?? 1);
+      return Math.round(val).toLocaleString('en-US');
+    };
+
+    const prevRaw = el.dataset.counterValue;
+    const startValue = prevRaw !== undefined && Number.isFinite(Number(prevRaw)) ? Number(prevRaw) : 0;
+
+    const existingFrame = activeCounterFrames.get(el);
+    if (existingFrame) cancelAnimationFrame(existingFrame);
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced || startValue === safeTarget) {
+      el.textContent = formatOut(safeTarget);
+      el.dataset.counterValue = String(safeTarget);
+      return;
+    }
+
+    const startTime = performance.now() + delay;
+
+    function tick(now) {
+      if (now < startTime) {
+        activeCounterFrames.set(el, requestAnimationFrame(tick));
+        return;
+      }
+      const progress = Math.min(1, (now - startTime) / duration);
+      // Cubic ease-out for calm, executive counting
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = startValue + (safeTarget - startValue) * eased;
+      el.textContent = formatOut(current);
+
+      if (progress < 1) {
+        activeCounterFrames.set(el, requestAnimationFrame(tick));
+      } else {
+        el.textContent = formatOut(safeTarget);
+        el.dataset.counterValue = String(safeTarget);
+        activeCounterFrames.delete(el);
+      }
+    }
+
+    activeCounterFrames.set(el, requestAnimationFrame(tick));
+  }
+
+  /**
+   * Show a non-intrusive toast notification with smooth exit & duplicate suppression.
    */
   function showToast(message) {
     let container = document.getElementById('fsToastContainer');
@@ -77,6 +158,12 @@ window.FraudSentinelPortal = (function () {
       document.body.appendChild(container);
     }
 
+    // Avoid duplicate stacked toasts with identical text
+    const existing = Array.from(container.querySelectorAll('.fs-toast span')).some(
+      (s) => s.textContent === message
+    );
+    if (existing) return;
+
     const toast = document.createElement('div');
     toast.className = 'fs-toast';
     toast.innerHTML = `<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i><span></span>`;
@@ -84,7 +171,8 @@ window.FraudSentinelPortal = (function () {
     container.appendChild(toast);
 
     setTimeout(() => {
-      toast.remove();
+      toast.classList.add('is-leaving');
+      setTimeout(() => toast.remove(), 220);
     }, 3200);
   }
 
@@ -291,6 +379,7 @@ window.FraudSentinelPortal = (function () {
     initSidebarToggle,
     initViewSwitcher,
     initSessionContext,
+    animateNumber,
     showToast,
     badgeHtml,
     escapeHtml,

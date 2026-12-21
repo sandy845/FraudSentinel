@@ -159,10 +159,10 @@
   }
 
   function renderOverview() {
-    document.getElementById('statTotalTxns').textContent = state.transactions.length;
-    document.getElementById('statApprovedTxns').textContent = state.transactions.filter((t) => t.status === 'Approved').length;
-    document.getElementById('statPendingTxns').textContent = state.transactions.filter((t) => t.status === 'Pending').length;
-    document.getElementById('statFlaggedTxns').textContent = state.transactions.filter((t) => t.status === 'Flagged').length;
+    UI.animateNumber('statTotalTxns', state.transactions.length, { delay: 0 });
+    UI.animateNumber('statApprovedTxns', state.transactions.filter((t) => t.status === 'Approved').length, { delay: 60 });
+    UI.animateNumber('statPendingTxns', state.transactions.filter((t) => t.status === 'Pending').length, { delay: 120 });
+    UI.animateNumber('statFlaggedTxns', state.transactions.filter((t) => t.status === 'Flagged').length, { delay: 180 });
 
     const chartItems =
       state.mode === 'supabase'

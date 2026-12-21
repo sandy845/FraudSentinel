@@ -487,7 +487,7 @@
       if (resultBox) resultBox.classList.add('d-none');
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Evaluating...';
+        submitBtn.textContent = 'Submitting...';
       }
 
       try {
@@ -552,18 +552,24 @@
         populateReportTxnSelect();
         e.target.reset();
 
+        const modalEl = document.getElementById('newTxnModal');
+        if (modalEl && typeof bootstrap !== 'undefined') {
+          const modalInstance = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+          modalInstance.hide();
+        }
+        if (resultBox) {
+          resultBox.innerHTML = '';
+          resultBox.classList.add('d-none');
+        }
         if (evaluatedTxn) {
-          if (resultBox) {
-            resultBox.innerHTML = '';
-            resultBox.classList.add('d-none');
-          }
-          bootstrap.Modal.getOrCreateInstance(document.getElementById('newTxnModal')).hide();
-          UI.showToast(`Evaluated ${evaluatedTxn.id}: ${evaluatedTxn.status} (${evaluatedTxn.risk_score}/100)`);
+          UI.showToast(`Submitted ${evaluatedTxn.id}: ${evaluatedTxn.status} (${evaluatedTxn.risk_score}/100)`);
+        } else {
+          UI.showToast('Payment submitted.');
         }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Evaluate & Submit';
+          submitBtn.textContent = 'Submit';
         }
       }
     });

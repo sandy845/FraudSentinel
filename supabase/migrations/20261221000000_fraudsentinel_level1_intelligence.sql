@@ -493,7 +493,7 @@ BEGIN
         v_now,
         v_now
       )
-      ON CONFLICT (transaction_id) DO NOTHING;
+      ON CONFLICT (transaction_id) WHERE transaction_id IS NOT NULL DO NOTHING;
     END IF;
   END IF;
 

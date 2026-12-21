@@ -412,29 +412,94 @@
           <div class="fs-page-header">
             <div>
               <h1 class="fs-page-title">Profile Information</h1>
-              <p class="fs-page-subtitle">Manage your personal contact details.</p>
+              <p class="fs-page-subtitle">Manage your personal details and review your account summary.</p>
             </div>
           </div>
 
-          <div class="row">
-            <div class="col-lg-7">
-              <div class="fs-panel-card">
+          <!-- Profile Hero Card -->
+          <div class="fs-profile-hero mb-4">
+            <div class="fs-profile-hero-avatar" id="profHeroAvatar">--</div>
+            <div class="fs-profile-hero-info">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="fs-profile-hero-name mb-0" id="profHeroName">Customer Account</h2>
+                <span class="fs-role-chip" id="profHeroRole">Customer</span>
+                <span class="fs-profile-active-chip"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Active</span>
+              </div>
+              <div class="fs-profile-hero-email" id="profHeroEmail">—</div>
+              <div class="fs-profile-hero-meta" id="profMemberSince">Member since —</div>
+            </div>
+            <div class="fs-profile-hero-action">
+              <button type="button" class="btn btn-sm fs-profile-sec-btn" data-quick-nav="security">
+                <i class="bi bi-shield-lock me-1" aria-hidden="true"></i> Security Settings
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="fs-panel-card h-100">
+                <div class="fs-panel-header">
+                  <h2 class="fs-panel-title"><i class="bi bi-person-lines-fill me-2 text-primary" aria-hidden="true"></i>Personal Contact Details</h2>
+                </div>
                 <div class="fs-panel-body">
                   <form id="customerProfileForm">
-                    <div class="mb-3">
-                      <label for="profName" class="form-label fs-form-label">Full Name</label>
-                      <input type="text" class="form-control fs-form-control" id="profName" value="Alex Morgan">
+                    <div class="row g-3 mb-4">
+                      <div class="col-md-6">
+                        <label for="profName" class="form-label fs-form-label">Full Name</label>
+                        <input type="text" class="form-control fs-form-control" id="profName" placeholder="Enter your full name" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label for="profMobile" class="form-label fs-form-label">Mobile Number</label>
+                        <input type="tel" class="form-control fs-form-control" id="profMobile" placeholder="+1 555 234 5678">
+                      </div>
+                      <div class="col-12">
+                        <label for="profEmail" class="form-label fs-form-label">
+                          Email Address
+                          <span class="badge bg-success-subtle text-success border border-success-subtle ms-2 fw-semibold">Verified Login</span>
+                        </label>
+                        <input type="email" class="form-control fs-form-control bg-light" id="profEmail" readonly>
+                        <div class="form-text small">Your email is linked to your FraudSentinel login and cannot be changed here.</div>
+                      </div>
                     </div>
-                    <div class="mb-3">
-                      <label for="profEmail" class="form-label fs-form-label">Email Address</label>
-                      <input type="email" class="form-control fs-form-control" id="profEmail" value="alex.morgan@example.com">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                      <span class="small text-secondary"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Changes update your portal profile immediately.</span>
+                      <button type="submit" class="btn fs-btn-primary">
+                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Save Profile Changes
+                      </button>
                     </div>
-                    <div class="mb-4">
-                      <label for="profMobile" class="form-label fs-form-label">Mobile Number</label>
-                      <input type="tel" class="form-control fs-form-control" id="profMobile" value="+1 555 234 5678">
-                    </div>
-                    <button type="submit" class="btn fs-btn-primary">Save Profile Changes</button>
                   </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="fs-panel-card h-100">
+                <div class="fs-panel-header">
+                  <h2 class="fs-panel-title"><i class="bi bi-shield-check me-2 text-success" aria-hidden="true"></i>Account Summary</h2>
+                </div>
+                <div class="fs-panel-body">
+                  <div class="fs-prof-stat-list">
+                    <div class="fs-prof-stat-row">
+                      <span><i class="bi bi-person-badge me-2" aria-hidden="true"></i>Account Role</span>
+                      <strong id="profSummaryRole">Customer</strong>
+                    </div>
+                    <div class="fs-prof-stat-row">
+                      <span><i class="bi bi-credit-card me-2" aria-hidden="true"></i>Transactions</span>
+                      <strong id="profStatTxns">0</strong>
+                    </div>
+                    <div class="fs-prof-stat-row">
+                      <span><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Security Alerts</span>
+                      <strong id="profStatAlerts">0</strong>
+                    </div>
+                    <div class="fs-prof-stat-row">
+                      <span><i class="bi bi-flag me-2" aria-hidden="true"></i>Reports Filed</span>
+                      <strong id="profStatComplaints">0</strong>
+                    </div>
+                    <div class="fs-prof-stat-row">
+                      <span><i class="bi bi-lock me-2" aria-hidden="true"></i>Data Protection</span>
+                      <span class="fs-badge fs-badge-success">RLS Protected</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

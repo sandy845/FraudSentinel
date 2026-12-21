@@ -111,6 +111,37 @@
       if (headerNameEl) headerNameEl.textContent = displayName;
       if (avatarEl) avatarEl.textContent = initials;
 
+      const heroAvatarEl = document.getElementById('profHeroAvatar');
+      const heroNameEl = document.getElementById('profHeroName');
+      const heroEmailEl = document.getElementById('profHeroEmail');
+      const heroRoleEl = document.getElementById('profHeroRole');
+      const memberSinceEl = document.getElementById('profMemberSince');
+      const summaryRoleEl = document.getElementById('profSummaryRole');
+      const roleLabel = state.profile.role
+        ? state.profile.role.charAt(0).toUpperCase() + state.profile.role.slice(1)
+        : 'Customer';
+
+      if (heroAvatarEl) heroAvatarEl.textContent = initials;
+      if (heroNameEl) heroNameEl.textContent = displayName;
+      if (heroEmailEl) heroEmailEl.textContent = state.profile.email || '—';
+      if (heroRoleEl) heroRoleEl.textContent = roleLabel;
+      if (summaryRoleEl) summaryRoleEl.textContent = roleLabel;
+      if (memberSinceEl && state.profile.created_at) {
+        const joined = new Date(state.profile.created_at).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+        memberSinceEl.textContent = `Member since ${joined}`;
+      }
+
+      const statTxnsEl = document.getElementById('profStatTxns');
+      const statAlertsEl = document.getElementById('profStatAlerts');
+      const statCmpEl = document.getElementById('profStatComplaints');
+      if (statTxnsEl) statTxnsEl.textContent = state.transactions.length;
+      if (statAlertsEl) statAlertsEl.textContent = state.alerts.length;
+      if (statCmpEl) statCmpEl.textContent = state.complaints.length;
+
       document.getElementById('profName').value = state.profile.full_name || '';
       document.getElementById('profEmail').value = state.profile.email || '';
       document.getElementById('profMobile').value = state.profile.mobile || '';
@@ -498,6 +529,13 @@
           if (welcomeEl) welcomeEl.textContent = `Welcome back, ${firstName}`;
           if (headerNameEl) headerNameEl.textContent = displayName;
           if (avatarEl) avatarEl.textContent = initials;
+
+          const heroAvatarEl = document.getElementById('profHeroAvatar');
+          const heroNameEl = document.getElementById('profHeroName');
+          const menuNameEl = document.querySelector('.fs-profile-menu-name');
+          if (heroAvatarEl) heroAvatarEl.textContent = initials;
+          if (heroNameEl) heroNameEl.textContent = displayName;
+          if (menuNameEl) menuNameEl.textContent = displayName;
         }
       }
       UI.showToast('Profile information saved.');
